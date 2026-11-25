@@ -63,3 +63,14 @@ V = volume en m³. 1 mg/L dans 1 m³ = 1 g ; 1 g/L dans 1 m³ = 1 kg.
 | Entretien : pH moins | Acide pour ramener chaque semaine le pH de (visé + remontée) au pH visé, avec le modèle du pH, au TAC, stabilisant et sel visés. Il retire autant de TAC : acide (mmol/L) × 50,04 mg/L par semaine. |
 
 Valeurs indicatives : la notice des produits et de l'électrolyseur prime.
+
+## Fichiers et publication
+
+- `index.html` : la page et ses styles ;
+- `mode.js` : le mode d'affichage (simple ou avancé), posé avant le rendu ;
+- `calculs.js` : les calculs purs, sans accès à la page (`Calc`) ;
+- `page.js` : la lecture des saisies, l'affichage des résultats et l'enregistrement dans le navigateur.
+
+Aucun script n'est écrit dans `index.html` : sa politique de sécurité (balise `Content-Security-Policy`) n'accepte que les scripts de ces fichiers.
+
+Chaque push sur `main` publie le site sur GitHub Pages par le workflow `.github/workflows/publier.yml`, qui ne copie que ces quatre fichiers (pas ce README) : un nouveau fichier du site s'ajoute à sa liste.
