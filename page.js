@@ -484,7 +484,7 @@
           'Total : ' + nf(-ecart / 50.04, 3) + ' mmol/L × ' + nf(V * 1000, 0) + ' L = ' + nf(eq, 2) + ' mol.',
           a.ligne
         ]),
-        todo: 'Baisser le TAC : environ ' + a.txt + ' de pH moins au total, en plusieurs fois avec aération entre deux, sans descendre sous pH 7,0.'
+        todo: 'Baisser le TAC : environ ' + a.txt + ' de pH moins au total, en plusieurs fois avec aération entre deux, sans descendre sous pH 7,0, puis remesurer le pH.'
       };
     }
     return {
@@ -696,6 +696,11 @@
       ['cl', calcChlore(v), 'Chlore']
     ];
     res.forEach(function (r) { afficher(r[0], r[1]); });
+    // TAC à corriger : sa correction déplace le pH (le TAC moins est lui-même du pH moins). La liste ne
+    // donne donc pas de dose de pH, calculée au TAC actuel, mais demande de le remesurer ensuite.
+    // La carte pH garde sa dose, avec sa mise en garde.
+    var tacR = res[0][1], phR = res[1][1];
+    if (tacR.todo && /^(low|high)$/.test(tacR.etat) && phR.etat !== 'empty' && phR.etat !== 'invalide') phR.todo = 'Remesurer le pH après la correction du TAC.';
     afficherEntretien(v);
     var todo = res.filter(function (r) { return r[1].todo; });
     var mesures = res.filter(function (r) { return r[1].etat !== 'empty'; });
