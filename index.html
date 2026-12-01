@@ -146,9 +146,6 @@ ol.calc { margin: 4px 0 8px; padding-left: 1.4em; font-size: var(--text-sm); }
 ol.calc li { margin: 4px 0; }
 .vol-out { margin: 12px 0 0; font-weight: 600; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
-ol.todo { margin: 12px 0 0; padding-left: 1.4em; }
-ol.todo li { margin: 8px 0; }
-ol.todo b { display: block; font-weight: 600; }
 ul.tips { margin: 8px 0 8px; padding-left: 1.2em; font-size: var(--text-sm); }
 ul.tips li { margin: 6px 0; }
 h3 { font-size: var(--text-base); font-weight: 600; margin: 20px 0 0; }
@@ -162,18 +159,20 @@ footer p { margin: 6px 0; }
 }
 .mode-note { margin: 0 0 20px; font-size: var(--text-sm); color: var(--muted-foreground); }
 .mini { font-size: var(--text-xs); font-weight: 400; color: var(--muted-foreground); }
+/* « À faire, dans l'ordre » (les deux modes) : une ligne ui-alert neutre par paramètre ; l'icône et
+   la pastille portent l'état, pour que la pastille reste visible sur le fond */
 ol.resume { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
-ol.resume li {
-  padding: 12px 16px; border-radius: var(--radius-lg);
-  border: 1px solid var(--border); background: var(--card);
-}
-ol.resume li.ok { background: var(--success-soft); border-color: color-mix(in oklab, var(--success) 30%, transparent); }
-ol.resume li.low, ol.resume li.high { background: var(--warning-soft); border-color: color-mix(in oklab, var(--warning) 30%, transparent); }
-ol.resume li.bad, ol.resume li.invalide { background: var(--destructive-soft); border-color: color-mix(in oklab, var(--destructive) 30%, transparent); }
-ol.resume li.empty { background: var(--muted); color: var(--muted-foreground); }
+ol.resume li > :not(svg) { grid-column: 2; }
+ol.resume li > svg { margin-top: 4px; }
+ol.resume li.ok > svg { color: var(--success); }
+ol.resume li.low > svg, ol.resume li.high > svg { color: var(--warning); }
+ol.resume li.bad > svg, ol.resume li.invalide > svg { color: var(--destructive); }
+ol.resume li.empty { color: var(--muted-foreground); }
+ol.resume li.empty > svg { margin-top: 2px; }
 .r-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.r-nom { flex: 1 1 auto; font-weight: 600; }
-.r-txt { margin: 4px 0 0; font-size: var(--text-sm); }
+.r-nom { flex: 1 1 auto; font-size: var(--text-base); line-height: 1.5; font-weight: 600; }
+.r-txt { margin: 0; }
+ol.resume li:not(.empty) .r-txt { margin-top: 2px; }
 table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: var(--text-sm); }
 .reco th, .reco td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--border); }
 .reco thead th { font-weight: 500; color: var(--muted-foreground); }
@@ -394,7 +393,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
 
 <section class="ui-card card adv" aria-labelledby="t-todo">
   <div class="card-head"><h2 class="ui-card__title" id="t-todo">À faire, dans l'ordre</h2></div>
-  <ol class="todo" id="todo" aria-live="polite"></ol>
+  <ol class="resume" id="todo" aria-live="polite"></ol>
 </section>
 
 <section class="ui-card card adv" aria-labelledby="t-ent">

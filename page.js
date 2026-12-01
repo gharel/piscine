@@ -805,19 +805,12 @@
     var tacR = res[0][1], phR = res[1][1];
     if (tacR.todo && /^(low|high)$/.test(tacR.etat) && phR.etat !== 'empty' && phR.etat !== 'invalide') phR.todo = 'Remesurer le pH après la correction du TAC.';
     afficherEntretien(v);
-    var todo = res.filter(function (r) { return r[1].todo; });
-    var mesures = res.filter(function (r) { return r[1].etat !== 'empty'; });
-    afficherSimple(v, mesures);
-    var liste = $('todo');
-    if (v.pb.volume) {
-      liste.innerHTML = '<li>' + texteVolume(v) + '</li>';
-    } else if (!mesures.length) {
-      liste.innerHTML = '<li>Saisissez vos mesures pour obtenir la liste.</li>';
-    } else if (!todo.length) {
-      liste.innerHTML = '<li>Tout ce qui est mesuré est dans les plages conseillées : rien à ajouter aujourd\'hui.</li>';
-    } else {
-      liste.innerHTML = todo.map(function (r) { return '<li><b>' + r[2] + '</b>' + r[1].todo + '</li>'; }).join('');
-    }
+    afficherSimple(v);
+    // « À faire, dans l'ordre » : la même liste dans les deux modes (carte « Vos mesures » en simple,
+    // carte dédiée en avancé)
+    var actions = listeActions(v, res);
+    $('resume').innerHTML = actions;
+    $('todo').innerHTML = actions;
     calcVolume();
     ecrireMemoire();
   }
@@ -825,7 +818,7 @@
   // ---------- Mode simple : formulaire court et liste des actions ----------
   // Les champs du mode simple (data-lien) recopient les champs du mode avancé, seuls mémorisés.
   var liens = tous('[data-lien]');
-  function afficherSimple(v, mesures) {
+  function afficherSimple(v) {
     // Recopie aussi le champ qui a le focus s'il diffère (réinitialisation, changement d'unité) :
     // à valeur égale, il n'est pas retouché, pour ne pas déplacer le curseur pendant la saisie.
     liens.forEach(function (el) {
@@ -839,20 +832,23 @@
     $('m-stab').textContent = vise('stab', v.stabCible);
     $('m-phos').textContent = vise('phos', v.phosCible);
     $('m-tac').textContent = vise('tac', v.tacCible);
-    var liste = $('resume');
-    if (!(v.volume > 0)) {
-      liste.innerHTML = '<li class="' + (v.pb.volume ? 'invalide' : 'empty') + '">' + texteVolume(v) + '</li>';
-    } else if (!mesures.length) {
-      liste.innerHTML = '<li class="empty">Saisissez vos mesures : les doses s\'affichent ici.</li>';
-    } else {
-      liste.innerHTML = mesures.map(function (r) {
-        var res = r[1];
-        var dose = (res.html.match(/<p class="dose">([\s\S]*?)<\/p>/) || [])[1] || '';
-        var texte = res.todo || (res.etat === 'ok' ? 'Rien à faire.' : dose + '.');
-        return '<li class="' + res.etat + '"><div class="r-head"><span class="r-nom">' + r[2] + '</span><span class="' +
-          badge(res.etat) + '">' + LIBELLE[res.etat] + '</span></div><p class="r-txt">' + texte + '</p></li>';
-      }).join('');
-    }
+  }
+
+  // Liste des actions, dans l'ordre de traitement : une ligne par paramètre mesuré (icône, nom, état, action)
+  function listeActions(v, res) {
+    var ligne = function (etat, contenu) {
+      return '<li class="ui-alert ' + etat + '">' + icone(ICONE[etat]) + contenu + '</li>';
+    };
+    if (!(v.volume > 0)) return ligne(v.pb.volume ? 'invalide' : 'empty', '<p class="r-txt">' + texteVolume(v) + '</p>');
+    var mesures = res.filter(function (r) { return r[1].etat !== 'empty'; });
+    if (!mesures.length) return ligne('empty', '<p class="r-txt">Saisissez vos mesures : les doses s\'affichent ici.</p>');
+    return mesures.map(function (r) {
+      var e = r[1];
+      var dose = (e.html.match(/<p class="dose">([\s\S]*?)<\/p>/) || [])[1] || '';
+      var texte = e.todo || (e.etat === 'ok' ? 'Rien à faire.' : dose + '.');
+      return ligne(e.etat, '<div class="r-head"><span class="r-nom">' + r[2] + '</span><span class="' + badge(e.etat) + '">' +
+        LIBELLE[e.etat] + '</span></div><p class="r-txt">' + texte + '</p>');
+    }).join('');
   }
 
   // ---------- Mode simple ou avancé ----------
