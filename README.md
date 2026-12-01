@@ -46,6 +46,23 @@ Chaque mesure (sauf le pH) a un choix d'unité, celle affichée par la trousse d
 
 Les saisies enregistrées avant l'arrivée des unités sont relues dans leurs anciennes unités (sel en g/L).
 
+## Bornes de saisie
+
+Une valeur qui n'est pas un nombre ou qui est négative est refusée ; hors des bornes ci-dessous, elle est jugée improbable (erreur de mesure, de saisie ou d'unité). Dans les deux cas, le champ passe en rouge et la carte comme la liste affichent un message à la place de la dose (« Valeur improbable, vérifiez la mesure » et la plage attendue). Les valeurs visées suivent les mêmes bornes que les mesures.
+
+| Champ | Bornes (unité de base) | Pourquoi |
+|---|---|---|
+| Volume | plus de 0, jusqu'à 1 000 m³ | piscine privée ; 0 est refusé |
+| Température de l'eau | 0 à 40 °C | eau liquide d'un bassin |
+| pH | 6 à 9 | au-delà, trousse ou saisie en cause |
+| Chlore libre | 0 à 20 mg/L | au-dessus des chocs courants (10 à 15 mg/L) |
+| Sel | 0 à 15 g/L | trois fois le haut des électrolyseurs ; 3 500 saisi en g/L est refusé |
+| Stabilisant | 0 à 300 mg/L | au-dessus des taux relevés après des années de dichlore |
+| Phosphates | 0 à 10 000 ppb | 10 ppm, au-delà des trousses courantes |
+| TAC | 0 à 500 mg/L | quatre fois le haut de la plage |
+
+Un sel mesuré entre 0 et 0,5 g/L (hors 0) garde sa dose, avec un rappel : c'est souvent une mesure lue dans une autre unité (3,5 g/L saisi en ppm). Dans l'aide au volume, une dimension négative est refusée.
+
 ## Calculs
 
 V = volume en m³. 1 mg/L dans 1 m³ = 1 g ; 1 g/L dans 1 m³ = 1 kg.

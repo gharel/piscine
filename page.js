@@ -69,6 +69,22 @@
     return isFinite(n) ? n : NaN;
   }
 
+  // ---------- Bornes de saisie ----------
+  // En unité de base (voir le README). Une valeur négative est refusée ; hors de la plage, elle est
+  // jugée improbable (erreur de mesure, de saisie ou d'unité) : pas de dose dans les deux cas.
+  var BORNES = {
+    volume: [0, 1000], temp: [0, 40], ph: [6, 9],
+    cl: [0, 20], sel: [0, 15], stab: [0, 300], phos: [0, 10000], tac: [0, 500]
+  };
+  // Problème d'un champ : 'texte' (pas un nombre), 'negatif', 'nul' (volume) ou 'improbable' ; null sinon
+  function probleme(id, x, borne) {
+    if (String($(id).value).trim() === '') return null;
+    if (isNaN(x)) return 'texte';
+    if (x < 0) return 'negatif';
+    if (id === 'volume' && x === 0) return 'nul';
+    return x < borne[0] || x > borne[1] ? 'improbable' : null;
+  }
+
   // ---------- Formats ----------
   function nf(x, d) {
     return x.toLocaleString('fr-FR', { maximumFractionDigits: d === undefined ? 2 : d });
@@ -128,7 +144,47 @@
       (isNaN(cible) ? '' : ', visé ' + enBase(p, cible)) + '.'];
   }
 
-  var LIBELLE = { ok: 'Correct', low: 'Trop bas', high: 'Trop haut', bad: 'À corriger', empty: 'À mesurer' };
+  // Saisie refusée par les bornes : message pour la carte (titre, texte) et pour les listes
+  function attendu(p) {
+    var b = BORNES[p];
+    if (p === 'volume') return 'jusqu\'à ' + nf(b[1]) + ' m³';
+    if (p === 'temp') return nf(b[0]) + ' à ' + nf(b[1]) + ' °C';
+    if (p === 'ph') return nf(b[0]) + ' à ' + nf(b[1]);
+    return plage(p, b[0], b[1]);
+  }
+  function message(pb, id) {
+    var p = id.replace(/-cible$/, ''), vise = p !== id;
+    var quoi = p === 'volume' ? 'Le volume' : p === 'temp' ? 'La température' : vise ? 'Une valeur visée' : 'Une mesure';
+    if (pb === 'texte') return { titre: 'Saisie illisible', texte: 'Saisissez un nombre, avec une virgule pour les décimales.' };
+    if (pb === 'nul') return { titre: 'Volume nul', texte: 'Le volume doit être supérieur à 0 m³.' };
+    if (pb === 'negatif') return { titre: 'Valeur impossible', texte: quoi + ' ne peut pas être négati' + (p === 'volume' ? 'f' : 've') + ' : corrigez la saisie.' };
+    return {
+      titre: p === 'volume' ? 'Volume improbable, vérifiez-le' : p === 'temp' ? 'Température improbable, vérifiez-la'
+        : vise ? 'Valeur visée improbable, vérifiez-la' : 'Valeur improbable, vérifiez la mesure',
+      texte: 'Valeur attendue : ' + attendu(p) + '.'
+    };
+  }
+  function texteVolume(v) {
+    if (!v.pb.volume) return 'Saisissez le volume du bassin.';
+    var m = message(v.pb.volume, 'volume');
+    return m.titre + '. ' + m.texte;
+  }
+  // Premier champ refusé parmi ceux dont dépend le paramètre p (volume, température pour le pH, mesure, cible)
+  function refus(v, p) {
+    var ids = ['volume'].concat(p === 'ph' ? ['temp'] : [], [p, p + '-cible']);
+    for (var i = 0; i < ids.length; i++) {
+      var pb = v.pb[ids[i]];
+      if (!pb) continue;
+      var m = message(pb, ids[i]);
+      return {
+        etat: 'invalide', html: '<p class="dose">' + m.titre + '</p><p class="sub">' + m.texte + '</p>',
+        detail: [], todo: m.titre + '. ' + m.texte
+      };
+    }
+    return null;
+  }
+
+  var LIBELLE = { ok: 'Correct', low: 'Trop bas', high: 'Trop haut', bad: 'À corriger', empty: 'À mesurer', invalide: 'À vérifier' };
 
   function afficher(cle, r) {
     var chip = $('s-' + cle);
@@ -179,13 +235,15 @@
 
   // ---------- Paramètres (valeurs en unité de base) ----------
   function calcPh(v) {
+    var refuse = refus(v, 'ph');
+    if (refuse) return refuse;
     if (!(v.volume > 0)) return vide('Saisissez le volume du bassin.');
     if (isNaN(v.ph)) return vide('Saisissez le pH mesuré pour obtenir la dose.');
     if (isNaN(v.phCible)) return vide('Saisissez le pH visé.');
     var V = v.volume;
     var notes = [];
     var tac = v.tac;
-    if (isNaN(tac)) { tac = 100; notes.push('TAC non saisi : ' + approx('tac', 100) + ' pris par défaut. Mesurez-le pour un calcul juste.'); }
+    if (isNaN(tac)) { tac = 100; notes.push((v.pb.tac ? 'TAC à vérifier' : 'TAC non saisi') + ' : ' + approx('tac', 100) + ' pris par défaut. Mesurez-le pour un calcul juste.'); }
     else if (tac < 80 || tac > 120) notes.push('Corrigez d\'abord le TAC (dernière carte), puis remesurez le pH : cette dose vaut pour le TAC actuel.');
     var stab = isNaN(v.stab) ? 0 : v.stab;
     var selGL = !isNaN(v.sel) ? v.sel : (!isNaN(v.selCible) ? v.selCible : 0);
@@ -241,6 +299,8 @@
   }
 
   function calcChlore(v) {
+    var refuse = refus(v, 'cl');
+    if (refuse) return refuse;
     if (!(v.volume > 0)) return vide('Saisissez le volume du bassin.');
     if (isNaN(v.cl)) return vide('Saisissez le chlore libre mesuré pour obtenir la dose.');
     if (isNaN(v.clCible)) return vide('Saisissez le taux visé.');
@@ -333,6 +393,8 @@
   }
 
   function calcSel(v) {
+    var refuse = refus(v, 'sel');
+    if (refuse) return refuse;
     if (!(v.volume > 0)) return vide('Saisissez le volume du bassin.');
     if (isNaN(v.sel)) return vide('Saisissez le sel mesuré pour obtenir la dose.');
     if (isNaN(v.selCible)) return vide('Saisissez le taux visé (notice de l\'électrolyseur).');
@@ -344,17 +406,21 @@
       var kg = Calc.sel(V, v.sel, v.selCible);
       var sacs = kg / SAC_SEL;
       var sacsTxt = nf(sacs, 1) + ' sac' + (sacs >= 2 ? 's' : '') + ' de 25 kg';
-      if (!Number.isInteger(Math.round(sacs * 100) / 100)) sacsTxt += ', ' + Math.ceil(sacs) + ' à acheter';
+      if (Math.ceil(sacs) !== Math.round(sacs * 10) / 10) sacsTxt += ', ' + Math.ceil(sacs) + ' à acheter';
+      // Moins de 0,5 g/L : souvent une mesure lue dans une autre unité (3,5 g/L saisi en ppm)
+      var tresBas = v.sel > 0 && v.sel < 0.5
+        ? 'Taux mesuré très bas pour une piscine au sel : vérifiez que l\'unité choisie est celle de la trousse.' : '';
       return {
         etat: etat,
         html: '<p class="dose">Ajouter ' + nf(kg, 1) + ' kg de sel</p><p class="sub">Soit ' + sacsTxt + ' ; pour passer de ' +
-          enU('sel', v.sel) + ' à ' + enU('sel', v.selCible) + '.' + (etat === 'ok' ? ' Facultatif : le taux est déjà dans la plage.' : '') + '</p>',
+          enU('sel', v.sel) + ' à ' + enU('sel', v.selCible) + '.' + (etat === 'ok' ? ' Facultatif : le taux est déjà dans la plage.' : '') + '</p>' +
+          (tresBas ? note(tresBas) : ''),
         detail: conv.concat([
           'Écart : ' + nf(v.selCible, 3) + ' − ' + nf(v.sel, 3) + ' = ' + nf(ecart, 3) + ' g/L.',
           '1 g/L dans 1 m³ = 1 kg, donc ' + nf(ecart, 3) + ' × ' + nf(V) + ' m³ = ' + nf(kg, 1) + ' kg.',
           'Sacs de 25 kg : ' + nf(kg, 1) + ' ÷ 25 = ' + nf(sacs, 2) + '.'
         ]),
-        todo: etat !== 'ok' ? 'Ajouter ' + nf(kg, 1) + ' kg de sel, soit ' + sacsTxt + ', électrolyseur arrêté.' : null
+        todo: etat !== 'ok' ? 'Ajouter ' + nf(kg, 1) + ' kg de sel, soit ' + sacsTxt + ', électrolyseur arrêté.' + (tresBas ? ' ' + tresBas : '') : null
       };
     }
     if (etat === 'high') {
@@ -375,6 +441,8 @@
   }
 
   function calcStab(v) {
+    var refuse = refus(v, 'stab');
+    if (refuse) return refuse;
     if (!(v.volume > 0)) return vide('Saisissez le volume du bassin.');
     if (isNaN(v.stab)) return vide('Saisissez le stabilisant mesuré pour obtenir la dose.');
     if (isNaN(v.stabCible)) return vide('Saisissez le taux visé.');
@@ -415,6 +483,8 @@
   }
 
   function calcPhos(v) {
+    var refuse = refus(v, 'phos');
+    if (refuse) return refuse;
     if (!(v.volume > 0)) return vide('Saisissez le volume du bassin.');
     if (isNaN(v.phos)) return vide('Saisissez les phosphates mesurés pour obtenir la dose.');
     if (!(v.phosMl > 0 && v.phosM3 > 0 && v.phosPpb > 0)) return vide('Saisissez la dose de l\'étiquette.');
@@ -447,6 +517,8 @@
   }
 
   function calcTac(v) {
+    var refuse = refus(v, 'tac');
+    if (refuse) return refuse;
     if (!(v.volume > 0)) return vide('Saisissez le volume du bassin.');
     if (isNaN(v.tac)) return vide('Saisissez le TAC mesuré pour obtenir la dose.');
     if (isNaN(v.tacCible)) return vide('Saisissez le TAC visé.');
@@ -517,7 +589,7 @@
       tips.push('<strong>Après un débordement ou une vidange partielle :</strong> par m³ d\'eau neuve, ' + nf(v.selCible, 2) + ' kg de sel' +
         (avecStab ? ' et ' + masse(Calc.stabilisant(1, 0, v.stabCible, PURETE_STAB)) + ' de stabilisant' : '') + ', sans attendre la date prévue.');
     }
-    if (!(V > 0)) return { vide: true, html: '<p class="sub">Saisissez le volume du bassin.</p>', detail: [], tips: tips };
+    if (!(V > 0)) return { vide: true, html: '<p class="sub">' + texteVolume(v) + '</p>', detail: [], tips: tips };
 
     // Sel et stabilisant
     if (!(v.entSel >= 0)) {
@@ -638,7 +710,11 @@
     }
     var V = surf * p;
     var out = $('vol-out'), btn = $('vol-use');
-    if (V > 0) {
+    var negatif = (forme === 'rond' ? ['vol-d'] : ['vol-l', 'vol-w']).concat(['vol-pmin', 'vol-pmax']).some(function (id) { return nombre(id) < 0; });
+    if (negatif) {
+      out.textContent = 'Une dimension ne peut pas être négative : corrigez la saisie.';
+      btn.disabled = true;
+    } else if (V > 0) {
       out.textContent = 'Volume : ' + txt + ' × ' + nf(p, 2) + ' m de profondeur moyenne = ' + nf(V, 1) + ' m³';
       btn.disabled = false;
       btn.dataset.v = String(Math.round(V * 10) / 10).replace('.', ',');
@@ -652,7 +728,7 @@
   // Mesures et cibles converties en unité de base
   function lire() {
     var b = function (p, id) { return nombre(id) * uniteDe(p).f; };
-    return {
+    var v = {
       volume: nombre('volume'), temp: nombre('temp'),
       ph: nombre('ph'), phCible: nombre('ph-cible'),
       phProduit: $('ph-produit').value, phPct: nombre('ph-pct'),
@@ -665,6 +741,16 @@
       tac: b('tac', 'tac'), tacCible: b('tac', 'tac-cible'),
       entSel: nombre('ent-sel'), entMois: Number($('ent-mois').value) || 3, entPh: nombre('ent-ph')
     };
+    // Champs hors bornes : problème noté (v.pb, par id de champ), valeur écartée des autres calculs
+    v.pb = {};
+    Object.keys(BORNES).forEach(function (p) {
+      (p === 'volume' || p === 'temp' ? [p] : [p, p + '-cible']).forEach(function (id) {
+        var cle = id.replace(/-(\w)/, function (m, c) { return c.toUpperCase(); });   // ph-cible → phCible
+        var pb = probleme(id, v[cle], BORNES[p]);
+        if (pb) { v.pb[id] = pb; v[cle] = NaN; }
+      });
+    });
+    return v;
   }
 
   // Libellés, exemples et valeurs conseillées dans les unités choisies
@@ -696,6 +782,14 @@
       ['cl', calcChlore(v), 'Chlore']
     ];
     res.forEach(function (r) { afficher(r[0], r[1]); });
+    // Champs refusés : bordure d'erreur (aria-invalid), sur le champ avancé et sa copie du mode simple
+    Object.keys(BORNES).forEach(function (p) {
+      [p, p + '-cible'].forEach(function (id) {
+        tous('#' + id + ', [data-lien="' + id + '"]').forEach(function (el) {
+          if (v.pb[id]) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+        });
+      });
+    });
     // TAC à corriger : sa correction déplace le pH (le TAC moins est lui-même du pH moins). La liste ne
     // donne donc pas de dose de pH, calculée au TAC actuel, mais demande de le remesurer ensuite.
     // La carte pH garde sa dose, avec sa mise en garde.
@@ -706,7 +800,9 @@
     var mesures = res.filter(function (r) { return r[1].etat !== 'empty'; });
     afficherSimple(v, mesures);
     var liste = $('todo');
-    if (!mesures.length) {
+    if (v.pb.volume) {
+      liste.innerHTML = '<li>' + texteVolume(v) + '</li>';
+    } else if (!mesures.length) {
       liste.innerHTML = '<li>Saisissez vos mesures pour obtenir la liste.</li>';
     } else if (!todo.length) {
       liste.innerHTML = '<li>Tout ce qui est mesuré est dans les plages conseillées : rien à ajouter aujourd\'hui.</li>';
@@ -736,7 +832,7 @@
     $('m-tac').textContent = vise('tac', v.tacCible);
     var liste = $('resume');
     if (!(v.volume > 0)) {
-      liste.innerHTML = '<li class="empty">Saisissez le volume du bassin.</li>';
+      liste.innerHTML = '<li class="' + (v.pb.volume ? 'invalide' : 'empty') + '">' + texteVolume(v) + '</li>';
     } else if (!mesures.length) {
       liste.innerHTML = '<li class="empty">Saisissez vos mesures : les doses s\'affichent ici.</li>';
     } else {

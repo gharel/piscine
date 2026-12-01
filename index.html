@@ -61,7 +61,7 @@ header p { margin: 0 0 16px; color: var(--muted-foreground); }
 }
 .chip.ok { background: var(--success-soft); color: var(--success); }
 .chip.low, .chip.high { background: var(--warning-soft); color: var(--warning); }
-.chip.bad { background: var(--destructive-soft); color: var(--destructive); }
+.chip.bad, .chip.invalide { background: var(--destructive-soft); color: var(--destructive); }
 .grid {
   align-items: end; display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -85,6 +85,11 @@ header p { margin: 0 0 16px; color: var(--muted-foreground); }
 .f > input:focus-visible, .f > select:focus-visible, .saisie:focus-within {
   outline: none; border-color: var(--ring);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent);
+}
+/* Saisie refusée (bornes) : bordure et anneau destructifs, comme .ui-input[aria-invalid] */
+.f > input[aria-invalid='true'], .saisie:has(input[aria-invalid='true']) {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent);
 }
 .f select option, .unite select option { background: var(--popover); color: var(--popover-foreground); font-weight: 400; }
 /* Champ avec unité : groupe de champ (la valeur, puis l'unité accolée à droite, menu ou texte fixe) */
@@ -132,6 +137,7 @@ fieldset .grid { margin-top: 8px; }
 }
 .result.ok { background: var(--success-soft); border-color: color-mix(in oklab, var(--success) 30%, transparent); }
 .result.low, .result.high { background: var(--warning-soft); border-color: color-mix(in oklab, var(--warning) 30%, transparent); }
+.result.invalide { background: var(--destructive-soft); border-color: color-mix(in oklab, var(--destructive) 30%, transparent); }
 .result.empty { color: var(--muted-foreground); }
 .result p { margin: 4px 0 0; }
 .result .dose { font-size: var(--text-lg); font-weight: 600; margin: 0; color: var(--foreground); }
@@ -196,7 +202,7 @@ ol.resume li {
 }
 ol.resume li.ok { background: var(--success-soft); border-color: color-mix(in oklab, var(--success) 30%, transparent); }
 ol.resume li.low, ol.resume li.high { background: var(--warning-soft); border-color: color-mix(in oklab, var(--warning) 30%, transparent); }
-ol.resume li.bad { background: var(--destructive-soft); border-color: color-mix(in oklab, var(--destructive) 30%, transparent); }
+ol.resume li.bad, ol.resume li.invalide { background: var(--destructive-soft); border-color: color-mix(in oklab, var(--destructive) 30%, transparent); }
 ol.resume li.empty { background: var(--muted); color: var(--muted-foreground); }
 .r-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .r-nom { flex: 1 1 auto; font-weight: 600; }
