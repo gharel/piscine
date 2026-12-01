@@ -40,54 +40,29 @@ body { margin: 0; font-size: 16px; line-height: 1.5; font-variant-numeric: tabul
 header h1 { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; margin: 16px 0 6px; }
 @media (min-width: 640px) { header h1 { font-size: var(--text-3xl); } }
 header p { margin: 0 0 16px; color: var(--muted-foreground); }
-.card {
-  background: var(--card); color: var(--card-foreground);
-  border: 1px solid var(--border); border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-sm);
-  padding: var(--card-p); margin-bottom: 16px;
-}
+/* Cartes : ui-card du socle, en bloc (l'espacement interne suit les marges ci-dessous) */
+.card { display: block; margin-bottom: 16px; }
 .card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.card-head h2 { font-size: var(--text-base); font-weight: 600; line-height: 1.25; margin: 0; flex: 1 1 auto; }
+.card-head h2 { flex: 1 1 auto; }
 .step {
   flex: none; width: 24px; height: 24px; border-radius: 50%;
   display: grid; place-items: center;
   background: var(--primary); color: var(--primary-foreground);
   font-weight: 600; font-size: var(--text-xs);
 }
-.chip {
-  font-size: var(--text-xs); font-weight: 500; line-height: 1.33;
-  padding: 2px 8px; border-radius: var(--radius-pastille);
-  background: var(--secondary); color: var(--secondary-foreground);
-}
-.chip.ok { background: var(--success-soft); color: var(--success); }
-.chip.low, .chip.high { background: var(--warning-soft); color: var(--warning); }
-.chip.bad, .chip.invalide { background: var(--destructive-soft); color: var(--destructive); }
 .grid {
   align-items: end; display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px 12px; margin-top: 16px;
 }
+/* Champs : ui-input et ui-select du socle ; anneau de focus à 50 % (shadcn ring/50) */
 .f { display: flex; flex-direction: column; gap: 8px; font-size: var(--text-sm); color: var(--foreground); font-weight: 500; }
-.f input, .f select {
-  font: inherit; font-size: var(--text-base); font-weight: 400; line-height: 1.4;
-  color: var(--foreground); background: transparent;
-  border: 1px solid var(--input); border-radius: var(--radius-md);
-  box-shadow: var(--shadow-xs);
-  min-height: var(--control-h); padding: 4px 12px; width: 100%; min-width: 0;
-  transition: border-color var(--duree) var(--ease), box-shadow var(--duree) var(--ease);
-}
-@media (pointer: fine) { .f input, .f select { font-size: var(--text-sm); } }
-.f input::placeholder { color: var(--muted-foreground); }
-.f > select {
-  -webkit-appearance: none; appearance: none; padding-right: 36px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
-}
-.f > input:focus-visible, .f > select:focus-visible, .saisie:focus-within {
+.ui-input:focus-visible, .ui-select:focus-visible, .saisie:focus-within {
   outline: none; border-color: var(--ring);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
 }
-/* Saisie refusée (bornes) : bordure et anneau destructifs, comme .ui-input[aria-invalid] */
-.f > input[aria-invalid='true'], .saisie:has(input[aria-invalid='true']) {
+/* Saisie refusée (bornes) : comme .ui-input[aria-invalid] du socle, sur le groupe avec unité */
+.saisie:has(input[aria-invalid='true']) {
   border-color: var(--destructive);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent);
 }
@@ -100,10 +75,17 @@ header p { margin: 0 0 16px; color: var(--muted-foreground); }
   overflow: hidden;
   transition: border-color var(--duree) var(--ease), box-shadow var(--duree) var(--ease);
 }
+:root[data-theme='dark'] .saisie { background: color-mix(in oklab, var(--input) 30%, transparent); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .saisie { background: color-mix(in oklab, var(--input) 30%, transparent); }
+}
 /* Le groupe a sa propre bordure (2 px) : le champ intérieur en retire autant, pour la même hauteur
    qu'un champ seul (sinon les libellés d'une même ligne se décalent) */
-.f .saisie input { flex: 1 1 auto; min-height: calc(var(--control-h) - 2px); border: 0; border-radius: 0; box-shadow: none; background: transparent; padding-right: 4px; }
-.saisie input:focus-visible, .saisie select:focus-visible { outline: none; }
+.f .saisie .ui-input {
+  flex: 1 1 auto; min-height: calc(var(--control-h) - 2px); padding-right: 4px;
+  border: 0; border-radius: 0; box-shadow: none; background: transparent;
+}
+.saisie input:focus-visible, .saisie select:focus-visible { outline: none; box-shadow: none; }
 .unite {
   position: relative; flex: none; display: flex; align-items: center;
   border-left: 1px solid var(--input);
@@ -127,27 +109,28 @@ header p { margin: 0 0 16px; color: var(--muted-foreground); }
   transform: rotate(45deg); pointer-events: none;
 }
 .unite:not(.fixe):hover, .unite:not(.fixe):focus-within { background: var(--accent); color: var(--accent-foreground); }
-@media (prefers-reduced-motion: reduce) { .unite, .saisie, .f input, .f select, summary::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .unite, .saisie, summary::after { transition: none; } }
 fieldset { border: 0; padding: 0; margin: 16px 0 0; min-width: 0; }
 legend { font-size: var(--text-sm); color: var(--foreground); font-weight: 500; padding: 0; margin-bottom: 4px; }
 fieldset .grid { margin-top: 8px; }
 .hint { font-size: var(--text-sm); color: var(--muted-foreground); margin: 12px 0 0; }
-.result {
-  margin-top: 16px; padding: 12px 16px;
-  border-radius: var(--radius-lg); border: 1px solid var(--border);
-  background: var(--muted);
-}
+/* Résultats : ui-alert du socle (icône, titre = la dose, description), en teinte douce selon l'état */
+.result { margin-top: 16px; }
+.result > :not(svg) { grid-column: 2; }
+.result > svg { margin-top: 4px; }
 .result.ok { background: var(--success-soft); border-color: color-mix(in oklab, var(--success) 30%, transparent); }
 .result.low, .result.high { background: var(--warning-soft); border-color: color-mix(in oklab, var(--warning) 30%, transparent); }
-.result.invalide { background: var(--destructive-soft); border-color: color-mix(in oklab, var(--destructive) 30%, transparent); }
-.result.empty { color: var(--muted-foreground); }
+.result.bad, .result.invalide { background: var(--destructive-soft); border-color: color-mix(in oklab, var(--destructive) 30%, transparent); }
+.result.ok > svg { color: var(--success); }
+.result.low > svg, .result.high > svg { color: var(--warning); }
+.result.bad > svg, .result.invalide > svg { color: var(--destructive); }
+.result.empty > svg { color: var(--muted-foreground); }
 .result p { margin: 4px 0 0; }
-.result .dose { font-size: var(--text-lg); font-weight: 600; margin: 0; color: var(--foreground); }
-.result .sub { color: var(--muted-foreground); font-size: var(--text-sm); }
-.note {
-  font-size: var(--text-sm); margin: 8px 0 0; padding: 8px 12px;
-  border-radius: var(--radius-md); background: var(--warning-soft); color: var(--warning);
-}
+.result .dose { font-size: var(--text-base); line-height: 1.5; font-weight: 600; margin: 0; color: var(--foreground); }
+/* Description un peu plus foncée que --muted-foreground : 4,5:1 aussi sur les fonds doux */
+.result .sub { color: color-mix(in oklab, var(--muted-foreground) 85%, var(--foreground)); }
+/* Mise en garde : texte plein sous un filet, sans second bloc coloré dans le bloc */
+.note { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent); color: var(--foreground); }
 /* Replis : accordéon shadcn (libellé à gauche, chevron à droite) */
 details { margin-top: 12px; border-top: 1px solid var(--border); }
 .card > details:first-child { margin-top: 0; border-top: 0; }
@@ -217,6 +200,11 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
   <symbol id="i-systeme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/></symbol>
   <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
   <symbol id="i-lune" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-attention" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-erreur" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-calendrier" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
 </svg>
 <div class="ui-appbar">
   <p class="ui-appbar__brand">
@@ -240,49 +228,49 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
 </header>
 
 <main>
-<section class="card" aria-labelledby="t-bassin">
-  <div class="card-head"><h2 id="t-bassin">Votre bassin</h2></div>
+<section class="ui-card card" aria-labelledby="t-bassin">
+  <div class="card-head"><h2 class="ui-card__title" id="t-bassin">Votre bassin</h2></div>
   <div class="grid">
-    <label class="f">Volume (m³)<input id="volume" data-save inputmode="decimal" autocomplete="off"></label>
-    <label class="f adv">Température de l'eau (°C)<input id="temp" data-save inputmode="decimal" autocomplete="off"></label>
+    <label class="f">Volume (m³)<input class="ui-input" id="volume" data-save inputmode="decimal" autocomplete="off"></label>
+    <label class="f adv">Température de l'eau (°C)<input class="ui-input" id="temp" data-save inputmode="decimal" autocomplete="off"></label>
   </div>
   <details id="vol-aide">
     <summary>Calculer le volume</summary>
     <div class="grid">
       <label class="f wide">Forme
-        <select id="vol-forme" data-save>
+        <select class="ui-select" id="vol-forme" data-save>
           <option value="rect">Rectangulaire</option>
           <option value="rond">Ronde</option>
         </select>
       </label>
-      <label class="f" id="vol-l-wrap">Longueur (m)<input id="vol-l" data-save inputmode="decimal" autocomplete="off"></label>
-      <label class="f" id="vol-w-wrap">Largeur (m)<input id="vol-w" data-save inputmode="decimal" autocomplete="off"></label>
-      <label class="f" id="vol-d-wrap" hidden>Diamètre (m)<input id="vol-d" data-save inputmode="decimal" autocomplete="off"></label>
-      <label class="f">Profondeur mini (m)<input id="vol-pmin" data-save inputmode="decimal" autocomplete="off"></label>
-      <label class="f">Profondeur maxi (m)<input id="vol-pmax" data-save inputmode="decimal" autocomplete="off"></label>
+      <label class="f" id="vol-l-wrap">Longueur (m)<input class="ui-input" id="vol-l" data-save inputmode="decimal" autocomplete="off"></label>
+      <label class="f" id="vol-w-wrap">Largeur (m)<input class="ui-input" id="vol-w" data-save inputmode="decimal" autocomplete="off"></label>
+      <label class="f" id="vol-d-wrap" hidden>Diamètre (m)<input class="ui-input" id="vol-d" data-save inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Profondeur mini (m)<input class="ui-input" id="vol-pmin" data-save inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Profondeur maxi (m)<input class="ui-input" id="vol-pmax" data-save inputmode="decimal" autocomplete="off"></label>
     </div>
     <p class="vol-out" id="vol-out" aria-live="polite"></p>
     <div class="row"><button type="button" class="ui-btn" id="vol-use">Utiliser ce volume</button></div>
   </details>
 </section>
 
-<section class="card simple" aria-labelledby="t-mesures">
-  <div class="card-head"><h2 id="t-mesures">Vos mesures</h2></div>
+<section class="ui-card card simple" aria-labelledby="t-mesures">
+  <div class="card-head"><h2 class="ui-card__title" id="t-mesures">Vos mesures</h2></div>
   <div class="grid">
-    <label class="f">pH<input data-lien="ph" inputmode="decimal" placeholder="ex. 7,6" autocomplete="off"><span class="mini" id="m-ph"></span></label>
-    <label class="f">Chlore libre<span class="saisie"><input data-lien="cl" inputmode="decimal" autocomplete="off"><span class="unite"><select data-lien="cl-unite" aria-label="Unité du chlore libre"></select></span></span><span class="mini" id="m-cl"></span></label>
-    <label class="f">Sel<span class="saisie"><input data-lien="sel" inputmode="decimal" autocomplete="off"><span class="unite"><select data-lien="sel-unite" aria-label="Unité du sel"></select></span></span><span class="mini" id="m-sel"></span></label>
-    <label class="f">Stabilisant<span class="saisie"><input data-lien="stab" inputmode="decimal" autocomplete="off"><span class="unite"><select data-lien="stab-unite" aria-label="Unité du stabilisant"></select></span></span><span class="mini" id="m-stab"></span></label>
-    <label class="f">Phosphates<span class="saisie"><input data-lien="phos" inputmode="decimal" autocomplete="off"><span class="unite"><select data-lien="phos-unite" aria-label="Unité des phosphates"></select></span></span><span class="mini" id="m-phos"></span></label>
-    <label class="f">TAC<span class="saisie"><input data-lien="tac" inputmode="decimal" autocomplete="off"><span class="unite"><select data-lien="tac-unite" aria-label="Unité du TAC"></select></span></span><span class="mini" id="m-tac"></span></label>
+    <label class="f">pH<input class="ui-input" data-lien="ph" inputmode="decimal" placeholder="ex. 7,6" autocomplete="off"><span class="mini" id="m-ph"></span></label>
+    <label class="f">Chlore libre<span class="saisie"><input class="ui-input" data-lien="cl" inputmode="decimal" autocomplete="off"><span class="unite"><select data-lien="cl-unite" aria-label="Unité du chlore libre"></select></span></span><span class="mini" id="m-cl"></span></label>
+    <label class="f">Sel<span class="saisie"><input class="ui-input" data-lien="sel" inputmode="decimal" autocomplete="off"><span class="unite"><select data-lien="sel-unite" aria-label="Unité du sel"></select></span></span><span class="mini" id="m-sel"></span></label>
+    <label class="f">Stabilisant<span class="saisie"><input class="ui-input" data-lien="stab" inputmode="decimal" autocomplete="off"><span class="unite"><select data-lien="stab-unite" aria-label="Unité du stabilisant"></select></span></span><span class="mini" id="m-stab"></span></label>
+    <label class="f">Phosphates<span class="saisie"><input class="ui-input" data-lien="phos" inputmode="decimal" autocomplete="off"><span class="unite"><select data-lien="phos-unite" aria-label="Unité des phosphates"></select></span></span><span class="mini" id="m-phos"></span></label>
+    <label class="f">TAC<span class="saisie"><input class="ui-input" data-lien="tac" inputmode="decimal" autocomplete="off"><span class="unite"><select data-lien="tac-unite" aria-label="Unité du TAC"></select></span></span><span class="mini" id="m-tac"></span></label>
   </div>
   <p class="hint">Choisissez l'unité affichée par votre trousse à côté de chaque mesure : les doses en tiennent compte. Sel : 1 g/L = 1 000 ppm. Pour le chlore, le stabilisant et le TAC, mg/L et ppm sont identiques.</p>
   <h3>À faire, dans l'ordre</h3>
   <ol class="resume" id="resume" aria-live="polite"></ol>
 </section>
 
-<section class="card adv" aria-labelledby="t-reco">
-  <div class="card-head"><h2 id="t-reco">Valeurs recommandées</h2></div>
+<section class="ui-card card adv" aria-labelledby="t-reco">
+  <div class="card-head"><h2 class="ui-card__title" id="t-reco">Valeurs recommandées</h2></div>
   <p class="hint">Pour une piscine au sel avec électrolyseur, dans les unités choisies. Les champs « visé » sont pré-remplis avec ces valeurs.</p>
   <table class="reco">
     <thead><tr><th scope="col">Paramètre</th><th scope="col">À viser</th><th scope="col">Plage correcte</th></tr></thead>
@@ -298,101 +286,101 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
   <div class="row"><button type="button" class="ui-btn ui-btn--outline" id="reco-reset">Remettre les valeurs visées conseillées</button></div>
 </section>
 
-<section class="card adv" aria-labelledby="t-ph">
-  <div class="card-head"><span class="step">1</span><h2 id="t-ph">pH</h2><span class="chip" id="s-ph"></span></div>
+<section class="ui-card card adv" aria-labelledby="t-ph">
+  <div class="card-head"><span class="step">1</span><h2 class="ui-card__title" id="t-ph">pH</h2><span class="ui-badge ui-badge--secondary" id="s-ph"></span></div>
   <div class="grid">
-    <label class="f">pH mesuré<input id="ph" data-save inputmode="decimal" placeholder="ex. 7,6" autocomplete="off"></label>
-    <label class="f adv">pH visé<input id="ph-cible" data-save inputmode="decimal" autocomplete="off"></label>
+    <label class="f">pH mesuré<input class="ui-input" id="ph" data-save inputmode="decimal" placeholder="ex. 7,6" autocomplete="off"></label>
+    <label class="f adv">pH visé<input class="ui-input" id="ph-cible" data-save inputmode="decimal" autocomplete="off"></label>
   </div>
   <div class="grid adv">
     <label class="f wide">pH moins utilisé
-      <select id="ph-produit" data-save>
+      <select class="ui-select" id="ph-produit" data-save>
         <option value="bisulfate">Poudre (bisulfate de sodium)</option>
         <option value="hcl">Acide chlorhydrique liquide</option>
         <option value="h2so4">Acide sulfurique liquide</option>
       </select>
     </label>
-    <label class="f"><span id="ph-pct-label">Pureté (%)</span><input id="ph-pct" data-save inputmode="decimal" autocomplete="off"></label>
+    <label class="f"><span id="ph-pct-label">Pureté (%)</span><input class="ui-input" id="ph-pct" data-save inputmode="decimal" autocomplete="off"></label>
   </div>
   <p class="hint adv"><strong>Conseillé :</strong> viser 7,2 (plage 7,0 à 7,4). L'électrolyse fait monter le pH : contrôlez-le chaque semaine. Plus il est bas, plus le chlore est actif. pH plus : carbonate de sodium. Le TAC (dernière carte) se corrige avant le pH.</p>
-  <div class="result" id="r-ph" aria-live="polite"></div>
+  <div class="ui-alert result" id="r-ph" aria-live="polite"></div>
   <details class="adv"><summary>Détail du calcul</summary><ol class="calc" id="d-ph"></ol></details>
 </section>
 
-<section class="card adv" aria-labelledby="t-cl">
-  <div class="card-head"><span class="step">2</span><h2 id="t-cl">Chlore libre</h2><span class="chip" id="s-cl"></span></div>
+<section class="ui-card card adv" aria-labelledby="t-cl">
+  <div class="card-head"><span class="step">2</span><h2 class="ui-card__title" id="t-cl">Chlore libre</h2><span class="ui-badge ui-badge--secondary" id="s-cl"></span></div>
   <div class="grid">
-    <label class="f">Mesuré<span class="saisie"><input id="cl" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="cl-unite" data-save aria-label="Unité du chlore libre"></select></span></span></label>
-    <label class="f adv">Visé<span class="saisie"><input id="cl-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="cl"></span></span></label>
+    <label class="f">Mesuré<span class="saisie"><input class="ui-input" id="cl" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="cl-unite" data-save aria-label="Unité du chlore libre"></select></span></span></label>
+    <label class="f adv">Visé<span class="saisie"><input class="ui-input" id="cl-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="cl"></span></span></label>
   </div>
   <div class="grid adv">
-    <label class="f">Production électrolyseur (g/h)<input id="cl-prod" data-save inputmode="decimal" autocomplete="off"></label>
-    <label class="f">Filtration (h/jour)<input id="cl-heures" data-save inputmode="decimal" autocomplete="off"></label>
+    <label class="f">Production électrolyseur (g/h)<input class="ui-input" id="cl-prod" data-save inputmode="decimal" autocomplete="off"></label>
+    <label class="f">Filtration (h/jour)<input class="ui-input" id="cl-heures" data-save inputmode="decimal" autocomplete="off"></label>
   </div>
   <div class="grid adv">
     <label class="f wide">Chlore choc
-      <select id="cl-produit" data-save>
+      <select class="ui-select" id="cl-produit" data-save>
         <option value="hypo">Hypochlorite de calcium (granulés)</option>
         <option value="dichlore">Dichlore (granulés stabilisés)</option>
         <option value="liquide">Chlore liquide</option>
       </select>
     </label>
-    <label class="f">Chlore actif (%)<input id="cl-pct" data-save inputmode="decimal" autocomplete="off"></label>
+    <label class="f">Chlore actif (%)<input class="ui-input" id="cl-pct" data-save inputmode="decimal" autocomplete="off"></label>
   </div>
   <p class="hint adv"><strong>Conseillé :</strong> viser <span data-uv="cl" data-a="2"></span> (plage <span data-uv="cl" data-a="1" data-b="3"></span>), et au moins 5 % du stabilisant : <span data-uv="cl" data-a="1.5" data-b="2"></span> pour <span data-uv="stab" data-a="30" data-b="40"></span> de stabilisant. 1 mg/L = 1 ppm. La production en g/h est sur la notice de l'électrolyseur (souvent 10 à 35 g/h).</p>
-  <div class="result" id="r-cl" aria-live="polite"></div>
+  <div class="ui-alert result" id="r-cl" aria-live="polite"></div>
   <details class="adv"><summary>Détail du calcul</summary><ol class="calc" id="d-cl"></ol></details>
 </section>
 
-<section class="card adv" aria-labelledby="t-sel">
-  <div class="card-head"><span class="step">3</span><h2 id="t-sel">Sel</h2><span class="chip" id="s-sel"></span></div>
+<section class="ui-card card adv" aria-labelledby="t-sel">
+  <div class="card-head"><span class="step">3</span><h2 class="ui-card__title" id="t-sel">Sel</h2><span class="ui-badge ui-badge--secondary" id="s-sel"></span></div>
   <div class="grid">
-    <label class="f">Mesuré<span class="saisie"><input id="sel" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="sel-unite" data-save aria-label="Unité du sel"></select></span></span></label>
-    <label class="f adv">Visé<span class="saisie"><input id="sel-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="sel"></span></span></label>
+    <label class="f">Mesuré<span class="saisie"><input class="ui-input" id="sel" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="sel-unite" data-save aria-label="Unité du sel"></select></span></span></label>
+    <label class="f adv">Visé<span class="saisie"><input class="ui-input" id="sel-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="sel"></span></span></label>
   </div>
   <p class="hint adv"><strong>Conseillé :</strong> le taux de la notice de votre électrolyseur, souvent <span data-uv="sel" data-a="4" data-b="5"></span> (<span data-uv="sel" data-a="1.5" data-b="2"></span> pour les modèles basse salinité). Trop bas, l'électrolyseur se met en défaut ; trop haut, il corrode. Unités des trousses : 1 g/L = 1 000 ppm (mg/L) = 1 ppt (‰) = 0,1 %.</p>
-  <div class="result" id="r-sel" aria-live="polite"></div>
+  <div class="ui-alert result" id="r-sel" aria-live="polite"></div>
   <details class="adv"><summary>Détail du calcul</summary><ol class="calc" id="d-sel"></ol></details>
 </section>
 
-<section class="card adv" aria-labelledby="t-stab">
-  <div class="card-head"><span class="step">4</span><h2 id="t-stab">Stabilisant</h2><span class="chip" id="s-stab"></span></div>
+<section class="ui-card card adv" aria-labelledby="t-stab">
+  <div class="card-head"><span class="step">4</span><h2 class="ui-card__title" id="t-stab">Stabilisant</h2><span class="ui-badge ui-badge--secondary" id="s-stab"></span></div>
   <div class="grid">
-    <label class="f">Mesuré<span class="saisie"><input id="stab" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="stab-unite" data-save aria-label="Unité du stabilisant"></select></span></span></label>
-    <label class="f adv">Visé<span class="saisie"><input id="stab-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="stab"></span></span></label>
+    <label class="f">Mesuré<span class="saisie"><input class="ui-input" id="stab" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="stab-unite" data-save aria-label="Unité du stabilisant"></select></span></span></label>
+    <label class="f adv">Visé<span class="saisie"><input class="ui-input" id="stab-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="stab"></span></span></label>
   </div>
   <p class="hint adv"><strong>Conseillé :</strong> viser <span data-uv="stab" data-a="30" data-b="40"></span> (plage <span data-uv="stab" data-a="20" data-b="50"></span>). L'acide cyanurique protège le chlore du soleil ; sous un soleil fort, visez plutôt <span data-uv="stab" data-a="40"></span>. Au-delà de <span data-uv="stab" data-a="50"></span>, il rend le chlore moins efficace. 1 mg/L = 1 ppm.</p>
-  <div class="result" id="r-stab" aria-live="polite"></div>
+  <div class="ui-alert result" id="r-stab" aria-live="polite"></div>
   <details class="adv"><summary>Détail du calcul</summary><ol class="calc" id="d-stab"></ol></details>
 </section>
 
-<section class="card adv" aria-labelledby="t-phos">
-  <div class="card-head"><span class="step">5</span><h2 id="t-phos">Anti-phosphates</h2><span class="chip" id="s-phos"></span></div>
+<section class="ui-card card adv" aria-labelledby="t-phos">
+  <div class="card-head"><span class="step">5</span><h2 class="ui-card__title" id="t-phos">Anti-phosphates</h2><span class="ui-badge ui-badge--secondary" id="s-phos"></span></div>
   <div class="grid">
-    <label class="f">Phosphates mesurés<span class="saisie"><input id="phos" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="phos-unite" data-save aria-label="Unité des phosphates"></select></span></span></label>
-    <label class="f adv">Visé<span class="saisie"><input id="phos-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="phos"></span></span></label>
+    <label class="f">Phosphates mesurés<span class="saisie"><input class="ui-input" id="phos" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="phos-unite" data-save aria-label="Unité des phosphates"></select></span></span></label>
+    <label class="f adv">Visé<span class="saisie"><input class="ui-input" id="phos-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="phos"></span></span></label>
   </div>
   <fieldset class="adv">
     <legend>Dose indiquée sur l'étiquette du produit</legend>
     <div class="grid">
-      <label class="f">Quantité (mL)<input id="phos-ml" data-save inputmode="decimal" autocomplete="off"></label>
-      <label class="f">pour un volume (m³)<input id="phos-m3" data-save inputmode="decimal" autocomplete="off"></label>
-      <label class="f">et un taux (ppb)<input id="phos-ppb" data-save inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Quantité (mL)<input class="ui-input" id="phos-ml" data-save inputmode="decimal" autocomplete="off"></label>
+      <label class="f">pour un volume (m³)<input class="ui-input" id="phos-m3" data-save inputmode="decimal" autocomplete="off"></label>
+      <label class="f">et un taux (ppb)<input class="ui-input" id="phos-ppb" data-save inputmode="decimal" autocomplete="off"></label>
     </div>
   </fieldset>
   <p class="hint adv"><strong>Conseillé :</strong> <span data-uv="phos" data-a="0"></span> après traitement, moins de <span data-uv="phos" data-a="100"></span> au quotidien. Les phosphates nourrissent les algues et font consommer du chlore. Unités des trousses : 1 ppm = 1 mg/L = 1 000 ppb (µg/L). Dose par défaut : la formule courante des produits au chlorure de lanthane, 75 mL pour 10 m³ et 500 ppb.</p>
-  <div class="result" id="r-phos" aria-live="polite"></div>
+  <div class="ui-alert result" id="r-phos" aria-live="polite"></div>
   <details class="adv"><summary>Détail du calcul</summary><ol class="calc" id="d-phos"></ol></details>
 </section>
 
-<section class="card adv" aria-labelledby="t-tac">
-  <div class="card-head"><span class="step">6</span><h2 id="t-tac">TAC (alcalinité)</h2><span class="chip" id="s-tac"></span></div>
+<section class="ui-card card adv" aria-labelledby="t-tac">
+  <div class="card-head"><span class="step">6</span><h2 class="ui-card__title" id="t-tac">TAC (alcalinité)</h2><span class="ui-badge ui-badge--secondary" id="s-tac"></span></div>
   <div class="grid">
-    <label class="f">TAC mesuré<span class="saisie"><input id="tac" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="tac-unite" data-save aria-label="Unité du TAC"></select></span></span></label>
-    <label class="f adv">TAC visé<span class="saisie"><input id="tac-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="tac"></span></span></label>
+    <label class="f">TAC mesuré<span class="saisie"><input class="ui-input" id="tac" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="tac-unite" data-save aria-label="Unité du TAC"></select></span></span></label>
+    <label class="f adv">TAC visé<span class="saisie"><input class="ui-input" id="tac-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="tac"></span></span></label>
   </div>
   <p class="hint adv"><strong>Conseillé :</strong> viser <span data-uv="tac" data-a="80" data-b="90"></span> (plage <span data-uv="tac" data-a="80" data-b="120"></span>). Avec un électrolyseur, le bas de la plage limite la remontée du pH. À corriger avant le pH. Unités des trousses : 1 ppm = 1 mg/L, 1 °f = 10 mg/L, 1 °dH = 17,85 mg/L.</p>
-  <div class="result" id="r-tac" aria-live="polite"></div>
+  <div class="ui-alert result" id="r-tac" aria-live="polite"></div>
   <details>
     <summary>Qu'est-ce que le TAC ?</summary>
     <div class="explain">
@@ -410,17 +398,17 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
   <details class="adv"><summary>Détail du calcul</summary><ol class="calc" id="d-tac"></ol></details>
 </section>
 
-<section class="card adv" aria-labelledby="t-todo">
-  <div class="card-head"><h2 id="t-todo">À faire, dans l'ordre</h2></div>
+<section class="ui-card card adv" aria-labelledby="t-todo">
+  <div class="card-head"><h2 class="ui-card__title" id="t-todo">À faire, dans l'ordre</h2></div>
   <ol class="todo" id="todo" aria-live="polite"></ol>
 </section>
 
-<section class="card adv" aria-labelledby="t-ent">
-  <div class="card-head"><h2 id="t-ent">Entretien périodique</h2></div>
+<section class="ui-card card adv" aria-labelledby="t-ent">
+  <div class="card-head"><h2 class="ui-card__title" id="t-ent">Entretien périodique</h2></div>
   <div class="grid">
-    <label class="f wide">Sel ajouté par an (sacs de 25 kg)<input id="ent-sel" data-save inputmode="decimal" autocomplete="off"></label>
+    <label class="f wide">Sel ajouté par an (sacs de 25 kg)<input class="ui-input" id="ent-sel" data-save inputmode="decimal" autocomplete="off"></label>
     <label class="f wide">Sel et stabilisant
-      <select id="ent-mois" data-save>
+      <select class="ui-select" id="ent-mois" data-save>
         <option value="1">Tous les mois</option>
         <option value="2">Tous les 2 mois</option>
         <option value="3">Tous les 3 mois</option>
@@ -428,16 +416,16 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
         <option value="6">Tous les 6 mois</option>
       </select>
     </label>
-    <label class="f wide">Remontée du pH par semaine<input id="ent-ph" data-save inputmode="decimal" placeholder="ex. 0,2" autocomplete="off"></label>
+    <label class="f wide">Remontée du pH par semaine<input class="ui-input" id="ent-ph" data-save inputmode="decimal" placeholder="ex. 0,2" autocomplete="off"></label>
   </div>
   <p class="hint"><strong>Principe :</strong> de petites doses régulières plutôt qu'un gros ajout par an. Un sel qui baisse fait chuter la production de l'électrolyseur, un stabilisant qui baisse laisse le soleil détruire le chlore : dans les deux cas, l'eau verdit. Le sel ne s'use pas, il part avec l'eau renouvelée, et le stabilisant avec lui : le sel ajouté par an donne la dose des deux. Remontée du pH : de combien il monte en une semaine sans correction, souvent 0,1 à 0,3 avec un électrolyseur.</p>
-  <div class="result" id="r-ent" aria-live="polite"></div>
+  <div class="ui-alert result" id="r-ent" aria-live="polite"></div>
   <h3>Pour vérifier sans tout mesurer</h3>
   <ul class="tips" id="ent-tips"></ul>
   <details><summary>Détail du calcul</summary><ol class="calc" id="d-ent"></ol></details>
 </section>
 
-<section class="card" aria-label="Précautions">
+<section class="ui-card card" aria-label="Précautions">
   <details>
   <summary>Précautions avant de traiter</summary>
   <ul class="tips">

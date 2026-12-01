@@ -186,13 +186,22 @@
 
   var LIBELLE = { ok: 'Correct', low: 'Trop bas', high: 'Trop haut', bad: 'À corriger', empty: 'À mesurer', invalide: 'À vérifier' };
 
+  // Pastille d'état (ui-badge) et résultat (ui-alert) du socle : variante et icône Lucide selon l'état
+  var BADGE = { ok: 'success', low: 'warning', high: 'warning', bad: 'destructive', invalide: 'destructive', empty: 'secondary' };
+  var ICONE = { ok: 'i-ok', low: 'i-attention', high: 'i-attention', bad: 'i-erreur', invalide: 'i-erreur', empty: 'i-info' };
+  function badge(etat) { return 'ui-badge ui-badge--' + BADGE[etat]; }
+  function icone(nom) {
+    return '<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<use href="#' + nom + '"/></svg>';
+  }
+
   function afficher(cle, r) {
     var chip = $('s-' + cle);
-    chip.className = 'chip ' + r.etat;
+    chip.className = badge(r.etat);
     chip.textContent = LIBELLE[r.etat];
     var res = $('r-' + cle);
-    res.className = 'result ' + r.etat;
-    res.innerHTML = r.html;
+    res.className = 'ui-alert result ' + r.etat;
+    res.innerHTML = icone(ICONE[r.etat]) + r.html;
     $('d-' + cle).innerHTML = (r.detail || []).map(function (l) { return '<li>' + l + '</li>'; }).join('')
       || '<li>Saisissez la mesure pour voir le calcul.</li>';
   }
@@ -683,8 +692,8 @@
     var r = calcEntretien(v);
     var li = function (l) { return '<li>' + l + '</li>'; };
     var res = $('r-ent');
-    res.className = 'result' + (r.vide ? ' empty' : '');
-    res.innerHTML = r.html;
+    res.className = 'ui-alert result' + (r.vide ? ' empty' : '');
+    res.innerHTML = icone(r.vide ? 'i-info' : 'i-calendrier') + r.html;
     $('ent-tips').innerHTML = r.tips.map(li).join('');
     $('d-ent').innerHTML = r.detail.map(li).join('') || '<li>Saisissez le volume, le sel ajouté par an et la remontée du pH pour voir le calcul.</li>';
   }
@@ -840,8 +849,8 @@
         var res = r[1];
         var dose = (res.html.match(/<p class="dose">([\s\S]*?)<\/p>/) || [])[1] || '';
         var texte = res.todo || (res.etat === 'ok' ? 'Rien à faire.' : dose + '.');
-        return '<li class="' + res.etat + '"><div class="r-head"><span class="r-nom">' + r[2] + '</span><span class="chip ' +
-          res.etat + '">' + LIBELLE[res.etat] + '</span></div><p class="r-txt">' + texte + '</p></li>';
+        return '<li class="' + res.etat + '"><div class="r-head"><span class="r-nom">' + r[2] + '</span><span class="' +
+          badge(res.etat) + '">' + LIBELLE[res.etat] + '</span></div><p class="r-txt">' + texte + '</p></li>';
       }).join('');
     }
   }
