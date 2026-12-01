@@ -247,7 +247,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
   <details id="vol-aide">
     <summary>Calculer le volume</summary>
     <div class="grid">
-      <label class="f">Forme
+      <label class="f wide">Forme
         <select id="vol-forme" data-save>
           <option value="rect">Rectangulaire</option>
           <option value="rond">Ronde</option>
@@ -416,8 +416,8 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
 <section class="card adv" aria-labelledby="t-ent">
   <div class="card-head"><h2 id="t-ent">Entretien périodique</h2></div>
   <div class="grid">
-    <label class="f">Sel ajouté par an (sacs de 25 kg)<input id="ent-sel" data-save inputmode="decimal" autocomplete="off"></label>
-    <label class="f">Sel et stabilisant
+    <label class="f wide">Sel ajouté par an (sacs de 25 kg)<input id="ent-sel" data-save inputmode="decimal" autocomplete="off"></label>
+    <label class="f wide">Sel et stabilisant
       <select id="ent-mois" data-save>
         <option value="1">Tous les mois</option>
         <option value="2">Tous les 2 mois</option>
@@ -426,7 +426,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
         <option value="6">Tous les 6 mois</option>
       </select>
     </label>
-    <label class="f">Remontée du pH par semaine<input id="ent-ph" data-save inputmode="decimal" placeholder="ex. 0,2" autocomplete="off"></label>
+    <label class="f wide">Remontée du pH par semaine<input id="ent-ph" data-save inputmode="decimal" placeholder="ex. 0,2" autocomplete="off"></label>
   </div>
   <p class="hint"><strong>Principe :</strong> de petites doses régulières plutôt qu'un gros ajout par an. Un sel qui baisse fait chuter la production de l'électrolyseur, un stabilisant qui baisse laisse le soleil détruire le chlore : dans les deux cas, l'eau verdit. Le sel ne s'use pas, il part avec l'eau renouvelée, et le stabilisant avec lui : le sel ajouté par an donne la dose des deux. Remontée du pH : de combien il monte en une semaine sans correction, souvent 0,1 à 0,3 avec un électrolyseur.</p>
   <div class="result" id="r-ent" aria-live="polite"></div>
