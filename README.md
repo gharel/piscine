@@ -8,10 +8,19 @@ En ligne : https://gharel.github.io/piscine/
 
 Ouvrez `index.html` dans un navigateur (en ligne ou en local, hors connexion). Saisissez le volume, puis vos mesures. Les saisies restent dans le navigateur (localStorage).
 
-Un interrupteur « Mode avancé » en haut de la page choisit l'affichage :
+### En-tête
 
-- **Mode simple** (par défaut) : le volume et un formulaire court de six mesures (pH, chlore, sel, stabilisant, phosphates, TAC), avec l'unité au choix et la cible rappelée sous chacune, puis la liste des actions dans l'ordre de traitement (le TAC avant le pH). Les cibles et produits sont ceux du mode avancé, réglés par défaut sur les valeurs conseillées.
-- **Mode avancé** : une carte par paramètre avec la température, les cibles, le choix et la concentration des produits, la production de l'électrolyseur, la dose de l'étiquette anti-phosphates, le tableau des valeurs recommandées, l'explication du TAC, l'entretien périodique et le détail de chaque calcul.
+En haut de la page, l'en-tête commun des applis perso : l'icône de l'appli (trois vagues) et son nom, puis à droite :
+
+- le **bouton de thème**, à trois états qui se suivent à chaque appui : thème du système (par défaut), clair, sombre. L'icône (demi-cercle, soleil, lune) et le libellé du bouton disent l'état en cours. Le choix est rangé dans la clé commune `skazy-outils:theme`, partagée par les outils de gharel.github.io, et posé avant l'affichage par `mode.js` ; le mode nuit de Brave (Dark Reader) est désactivé (`darkreader-lock`) ;
+- le **lien « gh. »**, le logo de la page perso, qui mène à https://gharel.github.io/perso/.
+
+### Modes
+
+Un interrupteur « Mode avancé » sous le titre choisit l'affichage :
+
+- **Mode simple** (par défaut) : le volume et un formulaire court de six mesures (pH, chlore, sel, stabilisant, phosphates, TAC), avec l'unité au choix et la cible rappelée sous chacune, puis la liste « À faire, dans l'ordre » : une ligne par mesure, dans l'ordre de traitement (le TAC avant le pH), avec son état et l'action. Quand le TAC est à corriger, la ligne du pH demande de le remesurer après la correction du TAC, sans dose (la correction du TAC déplace le pH). Les cibles et produits sont ceux du mode avancé, réglés par défaut sur les valeurs conseillées.
+- **Mode avancé** : une carte par paramètre avec la température, les cibles, le choix et la concentration des produits, la production de l'électrolyseur, la dose de l'étiquette anti-phosphates, le tableau des valeurs recommandées, l'explication du TAC, l'entretien périodique et le détail de chaque calcul. La liste « À faire, dans l'ordre » y est la même qu'en mode simple ; la carte pH garde sa dose, avec une mise en garde quand le TAC est hors plage.
 
 ### Entretien périodique (mode avancé)
 
@@ -86,10 +95,10 @@ Valeurs indicatives : la notice des produits et de l'électrolyseur prime.
 - `index.html` : la page et ses styles ;
 - `mode.js` : le mode d'affichage (simple ou avancé) et le thème choisi, posés avant le rendu ;
 - `socle-shadcn.css` : le socle commun des applis perso (shadcn/ui en CSS pur), copie du maître `perso/socle/socle-shadcn.css` ;
-- `polices/` : la police Inter (latin), servie par le site ;
+- `polices/` : la police Inter (sous-ensembles latin et latin étendu), servie par le site ;
 - `calculs.js` : les calculs purs, sans accès à la page (`Calc`) ;
 - `page.js` : la lecture des saisies, l'affichage des résultats et l'enregistrement dans le navigateur.
 
 Aucun script n'est écrit dans `index.html` : sa politique de sécurité (balise `Content-Security-Policy`) n'accepte que les scripts de ces fichiers.
 
-Chaque push sur `main` publie le site sur GitHub Pages par le workflow `.github/workflows/publier.yml`, qui ne copie que ces quatre fichiers (pas ce README) : un nouveau fichier du site s'ajoute à sa liste.
+Chaque push sur `main` publie le site sur GitHub Pages par le workflow `.github/workflows/publier.yml`, qui ne copie que ces cinq fichiers et le dossier `polices/` (pas ce README) : un nouveau fichier du site s'ajoute à sa liste.
