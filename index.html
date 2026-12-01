@@ -44,12 +44,6 @@ header p { margin: 0 0 16px; color: var(--muted-foreground); }
 .card { display: block; margin-bottom: 16px; }
 .card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .card-head h2 { flex: 1 1 auto; }
-.step {
-  flex: none; width: 24px; height: 24px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: var(--primary); color: var(--primary-foreground);
-  font-weight: 600; font-size: var(--text-xs);
-}
 .grid {
   align-items: end; display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -287,7 +281,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
 </section>
 
 <section class="ui-card card adv" aria-labelledby="t-ph">
-  <div class="card-head"><span class="step">1</span><h2 class="ui-card__title" id="t-ph">pH</h2><span class="ui-badge ui-badge--secondary" id="s-ph"></span></div>
+  <div class="card-head"><h2 class="ui-card__title" id="t-ph">pH</h2><span class="ui-badge ui-badge--secondary" id="s-ph"></span></div>
   <div class="grid">
     <label class="f">pH mesuré<input class="ui-input" id="ph" data-save inputmode="decimal" placeholder="ex. 7,6" autocomplete="off"></label>
     <label class="f adv">pH visé<input class="ui-input" id="ph-cible" data-save inputmode="decimal" autocomplete="off"></label>
@@ -308,7 +302,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
 </section>
 
 <section class="ui-card card adv" aria-labelledby="t-cl">
-  <div class="card-head"><span class="step">2</span><h2 class="ui-card__title" id="t-cl">Chlore libre</h2><span class="ui-badge ui-badge--secondary" id="s-cl"></span></div>
+  <div class="card-head"><h2 class="ui-card__title" id="t-cl">Chlore libre</h2><span class="ui-badge ui-badge--secondary" id="s-cl"></span></div>
   <div class="grid">
     <label class="f">Mesuré<span class="saisie"><input class="ui-input" id="cl" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="cl-unite" data-save aria-label="Unité du chlore libre"></select></span></span></label>
     <label class="f adv">Visé<span class="saisie"><input class="ui-input" id="cl-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="cl"></span></span></label>
@@ -333,7 +327,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
 </section>
 
 <section class="ui-card card adv" aria-labelledby="t-sel">
-  <div class="card-head"><span class="step">3</span><h2 class="ui-card__title" id="t-sel">Sel</h2><span class="ui-badge ui-badge--secondary" id="s-sel"></span></div>
+  <div class="card-head"><h2 class="ui-card__title" id="t-sel">Sel</h2><span class="ui-badge ui-badge--secondary" id="s-sel"></span></div>
   <div class="grid">
     <label class="f">Mesuré<span class="saisie"><input class="ui-input" id="sel" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="sel-unite" data-save aria-label="Unité du sel"></select></span></span></label>
     <label class="f adv">Visé<span class="saisie"><input class="ui-input" id="sel-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="sel"></span></span></label>
@@ -344,7 +338,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
 </section>
 
 <section class="ui-card card adv" aria-labelledby="t-stab">
-  <div class="card-head"><span class="step">4</span><h2 class="ui-card__title" id="t-stab">Stabilisant</h2><span class="ui-badge ui-badge--secondary" id="s-stab"></span></div>
+  <div class="card-head"><h2 class="ui-card__title" id="t-stab">Stabilisant</h2><span class="ui-badge ui-badge--secondary" id="s-stab"></span></div>
   <div class="grid">
     <label class="f">Mesuré<span class="saisie"><input class="ui-input" id="stab" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="stab-unite" data-save aria-label="Unité du stabilisant"></select></span></span></label>
     <label class="f adv">Visé<span class="saisie"><input class="ui-input" id="stab-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="stab"></span></span></label>
@@ -355,7 +349,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
 </section>
 
 <section class="ui-card card adv" aria-labelledby="t-phos">
-  <div class="card-head"><span class="step">5</span><h2 class="ui-card__title" id="t-phos">Anti-phosphates</h2><span class="ui-badge ui-badge--secondary" id="s-phos"></span></div>
+  <div class="card-head"><h2 class="ui-card__title" id="t-phos">Anti-phosphates</h2><span class="ui-badge ui-badge--secondary" id="s-phos"></span></div>
   <div class="grid">
     <label class="f">Phosphates mesurés<span class="saisie"><input class="ui-input" id="phos" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="phos-unite" data-save aria-label="Unité des phosphates"></select></span></span></label>
     <label class="f adv">Visé<span class="saisie"><input class="ui-input" id="phos-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="phos"></span></span></label>
@@ -374,7 +368,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
 </section>
 
 <section class="ui-card card adv" aria-labelledby="t-tac">
-  <div class="card-head"><span class="step">6</span><h2 class="ui-card__title" id="t-tac">TAC (alcalinité)</h2><span class="ui-badge ui-badge--secondary" id="s-tac"></span></div>
+  <div class="card-head"><h2 class="ui-card__title" id="t-tac">TAC (alcalinité)</h2><span class="ui-badge ui-badge--secondary" id="s-tac"></span></div>
   <div class="grid">
     <label class="f">TAC mesuré<span class="saisie"><input class="ui-input" id="tac" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="tac-unite" data-save aria-label="Unité du TAC"></select></span></span></label>
     <label class="f adv">TAC visé<span class="saisie"><input class="ui-input" id="tac-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="tac"></span></span></label>
