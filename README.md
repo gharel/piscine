@@ -69,7 +69,7 @@ Valeurs indicatives : la notice des produits et de l'électrolyseur prime.
 - `index.html` : la page et ses styles ;
 - `mode.js` : le mode d'affichage (simple ou avancé) et le thème choisi, posés avant le rendu ;
 - `socle-shadcn.css` : le socle commun des applis perso (shadcn/ui en CSS pur), copie du maître `perso/socle/socle-shadcn.css` ;
-- `polices/` : la police Geist (latin), servie par le site ;
+- `polices/` : la police Inter (latin), servie par le site ;
 - `calculs.js` : les calculs purs, sans accès à la page (`Calc`) ;
 - `page.js` : la lecture des saisies, l'affichage des résultats et l'enregistrement dans le navigateur.
 
