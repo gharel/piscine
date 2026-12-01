@@ -34,7 +34,7 @@ Plutôt qu'un gros ajout par an, des doses régulières qui gardent le sel et le
 
 ## Unités
 
-Chaque mesure (sauf le pH) a un choix d'unité, celle affichée par la trousse d'analyse. Changer d'unité convertit la mesure et la cible ; les calculs se font en unité de base, et le détail du calcul montre la conversion.
+Chaque mesure (sauf le pH) a un choix d'unité, celle affichée par la trousse d'analyse. Changer d'unité garde le nombre saisi et le lit dans la nouvelle unité (3,5 en ppm devient 3,5 g/L) : on choisit l'unité de sa trousse, avant ou après la saisie, sans changer la dose. Seule la valeur visée, réglée par l'appli, est convertie. Les calculs se font en unité de base, et le détail du calcul montre la conversion.
 
 | Paramètre | Unités proposées | Base des calculs |
 |---|---|---|

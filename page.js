@@ -716,8 +716,11 @@
   // Les champs du mode simple (data-lien) recopient les champs du mode avancé, seuls mémorisés.
   var liens = tous('[data-lien]');
   function afficherSimple(v, mesures) {
+    // Recopie aussi le champ qui a le focus s'il diffère (réinitialisation, changement d'unité) :
+    // à valeur égale, il n'est pas retouché, pour ne pas déplacer le curseur pendant la saisie.
     liens.forEach(function (el) {
-      if (el !== document.activeElement) el.value = $(el.dataset.lien).value;
+      var source = $(el.dataset.lien).value;
+      if (el.value !== source) el.value = source;
     });
     var vise = function (p, x) { return 'visé ' + (isNaN(x) ? '—' : enU(p, x)); };
     $('m-ph').textContent = 'visé ' + (isNaN(v.phCible) ? '—' : nf(v.phCible));
@@ -793,8 +796,9 @@
   appliquerTheme(theme);
 
   // ---------- Changement d'unité ----------
-  // La mesure et la cible sont converties : leur valeur réelle ne change pas. Tant que le champ
-  // n'est pas retouché, la valeur exacte est gardée pour éviter les dérives d'arrondi (°f, °dH…).
+  // L'unité est celle de la trousse : la mesure garde le nombre saisi, lu dans la nouvelle unité
+  // (3,5 reste 3,5, en g/L au lieu de ppm). Seule la valeur visée, réglée par l'appli, est convertie ;
+  // tant que ce champ n'est pas retouché, sa valeur exacte est gardée (pas de dérive d'arrondi en °f, °dH…).
   var unitesActives = {};
   function noterUnites() { PARAMS.forEach(function (p) { unitesActives[p] = uniteDe(p); }); }
   function changerUnite(p, id) {
@@ -802,14 +806,13 @@
     $(p + '-unite').value = id;
     var apres = uniteDe(p);
     if (avant && avant.f !== apres.f) {
-      [p, p + '-cible'].forEach(function (champ) {
-        var el = $(champ);
-        var x = el.dataset.texte === el.value ? Number(el.dataset.base) : nombre(champ) * avant.f;
-        if (isNaN(x)) return;
+      var el = $(p + '-cible');
+      var x = el.dataset.texte === el.value ? Number(el.dataset.base) : nombre(p + '-cible') * avant.f;
+      if (!isNaN(x)) {
         el.value = texteChamp(x, apres);
         el.dataset.texte = el.value;
         el.dataset.base = String(x);
-      });
+      }
     }
     unitesActives[p] = apres;
   }
