@@ -720,11 +720,13 @@
     var V = surf * p;
     var out = $('vol-out'), btn = $('vol-use');
     var negatif = (forme === 'rond' ? ['vol-d'] : ['vol-l', 'vol-w']).concat(['vol-pmin', 'vol-pmax']).some(function (id) { return nombre(id) < 0; });
+    out.classList.remove('calcule');   // consigne ; « calcule » : le volume obtenu, en gras
     if (negatif) {
       out.textContent = 'Une dimension ne peut pas être négative : corrigez la saisie.';
       btn.disabled = true;
     } else if (V > 0) {
       out.textContent = 'Volume : ' + txt + ' × ' + nf(p, 2) + ' m de profondeur moyenne = ' + nf(V, 1) + ' m³';
+      out.classList.add('calcule');
       btn.disabled = false;
       btn.dataset.v = String(Math.round(V * 10) / 10).replace('.', ',');
     } else {
