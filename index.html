@@ -100,7 +100,9 @@ header p { margin: 0 0 16px; color: var(--muted-foreground); }
   overflow: hidden;
   transition: border-color var(--duree) var(--ease), box-shadow var(--duree) var(--ease);
 }
-.f .saisie input { flex: 1 1 auto; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding-right: 4px; }
+/* Le groupe a sa propre bordure (2 px) : le champ intérieur en retire autant, pour la même hauteur
+   qu'un champ seul (sinon les libellés d'une même ligne se décalent) */
+.f .saisie input { flex: 1 1 auto; min-height: calc(var(--control-h) - 2px); border: 0; border-radius: 0; box-shadow: none; background: transparent; padding-right: 4px; }
 .saisie input:focus-visible, .saisie select:focus-visible { outline: none; }
 .unite {
   position: relative; flex: none; display: flex; align-items: center;
