@@ -753,6 +753,45 @@
   interrupteur.addEventListener('change', function () { appliquerMode(this.checked ? 'avance' : 'simple'); });
   appliquerMode(document.documentElement.dataset.mode === 'avance' ? 'avance' : 'simple');
 
+  // ---------- Thème commun aux outils : système, clair, sombre ----------
+  var CLE_THEME = 'skazy-outils:theme';
+  var boutonTheme = $('bouton-theme');
+  var NOMS_THEME = {
+    systeme: 'Thème : celui du système. Changer de thème',
+    light: 'Thème : clair. Changer de thème',
+    dark: 'Thème : sombre. Changer de thème'
+  };
+  var ICONES_THEME = { systeme: '#i-systeme', light: '#i-soleil', dark: '#i-lune' };
+  var metasTheme = document.querySelectorAll('meta[name="theme-color"]');
+  function lireTheme() {
+    try {
+      var t = JSON.parse(localStorage.getItem(CLE_THEME));
+      return t === 'light' || t === 'dark' ? t : null;
+    } catch (e) { return null; }
+  }
+  var theme = lireTheme();
+  function appliquerTheme(t) {
+    theme = t;
+    if (t) document.documentElement.dataset.theme = t;
+    else delete document.documentElement.dataset.theme;
+    var etat = t || 'systeme';
+    boutonTheme.setAttribute('aria-label', NOMS_THEME[etat]);
+    boutonTheme.title = NOMS_THEME[etat];
+    boutonTheme.querySelector('use').setAttribute('href', ICONES_THEME[etat]);
+    metasTheme.forEach(function (m, i) { m.content = t === 'dark' ? '#0a0a0a' : t === 'light' ? '#ffffff' : (i === 0 ? '#ffffff' : '#0a0a0a'); });
+  }
+  boutonTheme.addEventListener('click', function () {
+    var suivant = theme === null ? 'light' : theme === 'light' ? 'dark' : null;
+    try {
+      if (suivant) localStorage.setItem(CLE_THEME, JSON.stringify(suivant));
+      else localStorage.removeItem(CLE_THEME);
+    } catch (e) { /* stockage indisponible : le thème vaut pour cette visite */ }
+    appliquerTheme(suivant);
+  });
+  addEventListener('storage', function (e) { if (e.key === CLE_THEME || e.key === null) appliquerTheme(lireTheme()); });
+  addEventListener('pageshow', function (e) { if (e.persisted) appliquerTheme(lireTheme()); });
+  appliquerTheme(theme);
+
   // ---------- Changement d'unité ----------
   // La mesure et la cible sont converties : leur valeur réelle ne change pas. Tant que le champ
   // n'est pas retouché, la valeur exacte est gardée pour éviter les dérives d'arrondi (°f, °dH…).
