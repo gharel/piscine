@@ -4,7 +4,8 @@
 var Calc = (function () {
   'use strict';
 
-  var MM = { NaHSO4: 120.06, HCl: 36.46, H2SO4: 98.08, Na2CO3: 105.99, CYA: 129.07, NaHCO3: 84.01, NaCl: 58.44 };
+  var MM = { NaHSO4: 120.06, HCl: 36.46, H2SO4: 98.08, Na2CO3: 105.99, CYA: 129.07, NaHCO3: 84.01, NaCl: 58.44,
+    CaCO3: 100.09, CaCl2: 110.98 };
   var CACO3_EQ = 50.04;   // g de CaCO3 par équivalent : TAC (mg/L) / 50,04 = mmol/L
   var CYA_PKA = 6.88;     // acide cyanurique, première acidité
 
@@ -40,7 +41,7 @@ var Calc = (function () {
     var dav = r / (1 + r) - 0.3 * I;
     var lg1 = -A * dav, lg2 = -4 * A * dav;
     return {
-      I: I, g1: Math.pow(10, lg1),
+      I: I, g1: Math.pow(10, lg1), g2: Math.pow(10, lg2),
       pK1: -logK1 + lg1,
       pK2: -logK2 - lg1 + lg2,
       pKw: pKw + lg1,
@@ -89,6 +90,31 @@ var Calc = (function () {
     r.tacApres = r.alk1 * CACO3_EQ * 1000;
     return r;
   }
+
+  // Indice de saturation de la calcite (équivalent à l'indice de Langelier) :
+  // SI = log({Ca²⁺}·{CO₃²⁻} ÷ Ksp). Négatif : eau agressive ; positif : eau entartrante.
+  // o = { pH, tac (mg/L CaCO3), stab (mg/L), temp (°C), sel (g/L), ca (dureté calcique, mg/L CaCO3) }.
+  // Ksp de la calcite selon la température : Plummer et Busenberg 1982, comme pK1 et pK2.
+  function saturation(o) {
+    var k = constantes(o.temp, o.sel);
+    var T = o.temp + 273.15;
+    var logKsp = -171.9065 - 0.077993 * T + 2839.319 / T + 71.595 * Math.log10(T);
+    var aH = Math.pow(10, -o.pH);
+    var K1 = Math.pow(10, -k.pK1), K2 = Math.pow(10, -k.pK2);
+    var a1 = 1 / (1 + aH / K1 + K2 / aH);
+    var a2 = a1 * K2 / aH;                     // part du carbone sous forme de carbonate
+    var e = especes(o.pH, k);
+    var cya = Math.max(0, o.stab || 0) / (MM.CYA * 1000) * e.f;
+    var carb = o.tac / (CACO3_EQ * 1000) - cya;
+    var ct = Math.max(0, (carb - e.w) / e.s);
+    var co3 = ct * a2;                         // mol/L
+    var ca = Math.max(0, o.ca) / (MM.CaCO3 * 1000);
+    var produit = k.g2 * ca * k.g2 * co3;
+    var si = produit > 0 ? Math.log10(produit) - logKsp : -Infinity;
+    return { k: k, logKsp: logKsp, ca: ca, co3: co3, ct: ct, si: si };
+  }
+  // Chlorure de calcium anhydre pur : g pour monter la dureté de (cible − mesure) mg/L de CaCO3
+  function calcium(V, mesure, cible) { return (cible - mesure) / MM.CaCO3 * MM.CaCl2 * V; }
 
   // Pouvoir d'un pH moins : équivalents d'acide par unité (g pour la poudre, L pour un liquide)
   function acide(type, pct) {
@@ -166,6 +192,12 @@ var Calc = (function () {
       { id: 'ppm', court: 'ppm', f: 1, d: 0 },
       { id: 'f', court: '°f', f: 10, d: 1 },                // degré français
       { id: 'dh', court: '°dH', f: 17.848, d: 1 }           // degré allemand (KH)
+    ] },
+    th: { base: 'mg/L', liste: [                            // dureté calcique, en CaCO3, comme le TAC
+      { id: 'mgl', court: 'mg/L', f: 1, d: 0 },
+      { id: 'ppm', court: 'ppm', f: 1, d: 0 },
+      { id: 'f', court: '°f', f: 10, d: 1 },
+      { id: 'dh', court: '°dH', f: 17.848, d: 1 }
     ] }
   };
   function unite(p, id) {
@@ -179,6 +211,7 @@ var Calc = (function () {
     MM: MM, CACO3_EQ: CACO3_EQ, interp: interp, constantes: constantes, especes: especes,
     ph: ph, acide: acide, sel: sel, stabilisant: stabilisant, tacPlus: tacPlus, tacMoins: tacMoins,
     chlore: chlore, densiteChloreLiquide: densiteChloreLiquide, heuresElectrolyse: heuresElectrolyse,
-    renouvellement: renouvellement, phosphates: phosphates, dilution: dilution
+    renouvellement: renouvellement, phosphates: phosphates, dilution: dilution,
+    saturation: saturation, calcium: calcium
   };
 })();
