@@ -166,18 +166,6 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 ol.calc { margin: 4px 0 8px; padding-left: 1.4em; font-size: var(--text-sm); }
 ol.calc li { margin: 4px 0; }
 .vol-out { margin: 12px 0 0; font-weight: 600; }
-/* Boutons : principal et contour (shadcn) */
-button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font: 500 var(--text-sm) / 1.25 var(--font-sans);
-  min-height: var(--control-h); padding: 6px 16px;
-  border-radius: var(--radius-md); cursor: pointer;
-  border: 1px solid transparent; background: var(--primary); color: var(--primary-foreground);
-  transition: background-color var(--duree) var(--ease), color var(--duree) var(--ease);
-}
-button:hover { background: color-mix(in oklab, var(--primary) 90%, var(--background)); }
-button.ghost { background: var(--background); color: var(--foreground); border-color: var(--input); box-shadow: var(--shadow-xs); }
-button.ghost:hover { background: var(--accent); color: var(--accent-foreground); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
 ol.todo { margin: 12px 0 0; padding-left: 1.4em; }
 ol.todo li { margin: 8px 0; }
@@ -272,7 +260,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
       <label class="f">Profondeur maxi (m)<input id="vol-pmax" data-save inputmode="decimal" autocomplete="off"></label>
     </div>
     <p class="vol-out" id="vol-out" aria-live="polite"></p>
-    <div class="row"><button type="button" id="vol-use">Utiliser ce volume</button></div>
+    <div class="row"><button type="button" class="ui-btn" id="vol-use">Utiliser ce volume</button></div>
   </details>
 </section>
 
@@ -305,7 +293,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
       <tr><th scope="row">TAC</th><td><span data-uv="tac" data-a="80" data-b="90"></span></td><td><span data-uv="tac" data-a="80" data-b="120"></span></td></tr>
     </tbody>
   </table>
-  <div class="row"><button type="button" class="ghost" id="reco-reset">Remettre les valeurs visées conseillées</button></div>
+  <div class="row"><button type="button" class="ui-btn ui-btn--outline" id="reco-reset">Remettre les valeurs visées conseillées</button></div>
 </section>
 
 <section class="card adv" aria-labelledby="t-ph">
@@ -467,7 +455,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
 <footer>
   <p>Valeurs indicatives : la notice de vos produits et de votre électrolyseur prime. Remesurez après chaque traitement.</p>
   <p>Vos données restent sur cet appareil.</p>
-  <div class="row"><button type="button" class="ghost" id="reset">Réinitialiser</button></div>
+  <div class="row"><button type="button" class="ui-btn ui-btn--outline" id="reset">Réinitialiser</button></div>
 </footer>
 </div>
 
