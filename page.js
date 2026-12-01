@@ -90,24 +90,24 @@
     return x.toLocaleString('fr-FR', { maximumFractionDigits: d === undefined ? 2 : d });
   }
   function masse(g) {
-    if (g >= 1000) return nf(g / 1000, 2) + ' kg';
-    if (g >= 10) return nf(Math.round(g), 0) + ' g';
-    return nf(g, 1) + ' g';
+    if (g >= 1000) return nf(g / 1000, 2) + '\u00a0kg';
+    if (g >= 10) return nf(Math.round(g), 0) + '\u00a0g';
+    return nf(g, 1) + '\u00a0g';
   }
   function volumeL(L) {
-    if (L >= 1) return nf(L, 2) + ' L';
-    return nf(Math.round(L * 1000), 0) + ' mL';
+    if (L >= 1) return nf(L, 2) + '\u00a0L';
+    return nf(Math.round(L * 1000), 0) + '\u00a0mL';
   }
   function duree(h) {
     var min = Math.round(h * 60);
     var hh = Math.floor(min / 60), mm = min % 60;
-    if (hh === 0) return mm + ' min';
-    return hh + ' h' + (mm ? ' ' + String(mm).padStart(2, '0') + ' min' : '');
+    if (hh === 0) return mm + '\u00a0min';
+    return hh + '\u00a0h' + (mm ? ' ' + String(mm).padStart(2, '0') + '\u00a0min' : '');
   }
   function majuscule(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function de(t) { return (/^[aeiouyhéè]/i.test(t) ? 'd\'' : 'de ') + t; }
-  function pct(x, d) { return nf(x * 100, d === undefined ? 0 : d) + ' %'; }
-  function mmol(eq) { return nf(eq * 1000, 3) + ' mmol/L'; }
+  function pct(x, d) { return nf(x * 100, d === undefined ? 0 : d) + '\u00a0%'; }
+  function mmol(eq) { return nf(eq * 1000, 3) + '\u00a0mmol/L'; }
 
   // ---------- Unités ----------
   // Les calculs se font en unité de base (chlore, stabilisant et TAC en mg/L, sel en g/L, phosphates en ppb).
@@ -123,16 +123,16 @@
   // Valeur en unité de base, affichée dans l'unité choisie
   function enU(p, x, d) {
     var u = uniteDe(p);
-    return nf(x / u.f, d === undefined ? u.d + 2 : d) + ' ' + u.court;
+    return nf(x / u.f, d === undefined ? u.d + 2 : d) + '\u00a0' + u.court;
   }
   function approx(p, x) { return enU(p, x, uniteDe(p).d); }
   function plage(p, a, b) {
     var u = uniteDe(p);
     return nf(a / u.f, u.d + 1) + ' à ' + enU(p, b, u.d + 1);
   }
-  // « 3 500 ppm ÷ 1 000 = 3,5 g/L », ou la seule valeur si l'unité choisie est l'unité de base
+  // « 3 500\ ppm ÷ 1 000 = 3,5\ g/L », ou la seule valeur si l'unité choisie est l'unité de base
   function enBase(p, x) {
-    var u = uniteDe(p), b = nf(x, 3) + ' ' + base(p);
+    var u = uniteDe(p), b = nf(x, 3) + '\u00a0' + base(p);
     if (estBase(p)) return b;
     var op = u.f === 1 ? '' : (u.f > 1 ? ' × ' + nf(u.f, 3) : ' ÷ ' + nf(1 / u.f, 0));
     return enU(p, x) + op + ' = ' + b;
@@ -147,8 +147,8 @@
   // Saisie refusée par les bornes : message pour la carte (titre, texte) et pour les listes
   function attendu(p) {
     var b = BORNES[p];
-    if (p === 'volume') return 'jusqu\'à ' + nf(b[1]) + ' m³';
-    if (p === 'temp') return nf(b[0]) + ' à ' + nf(b[1]) + ' °C';
+    if (p === 'volume') return 'jusqu\'à ' + nf(b[1]) + '\u00a0m³';
+    if (p === 'temp') return nf(b[0]) + ' à ' + nf(b[1]) + '\u00a0°C';
     if (p === 'ph') return nf(b[0]) + ' à ' + nf(b[1]);
     return plage(p, b[0], b[1]);
   }
@@ -156,7 +156,7 @@
     var p = id.replace(/-cible$/, ''), vise = p !== id;
     var quoi = p === 'volume' ? 'Le volume' : p === 'temp' ? 'La température' : vise ? 'Une valeur visée' : 'Une mesure';
     if (pb === 'texte') return { titre: 'Saisie illisible', texte: 'Saisissez un nombre, avec une virgule pour les décimales.' };
-    if (pb === 'nul') return { titre: 'Volume nul', texte: 'Le volume doit être supérieur à 0 m³.' };
+    if (pb === 'nul') return { titre: 'Volume nul', texte: 'Le volume doit être supérieur à 0\u00a0m³.' };
     if (pb === 'negatif') return { titre: 'Valeur impossible', texte: quoi + ' ne peut pas être négati' + (p === 'volume' ? 'f' : 've') + ' : corrigez la saisie.' };
     return {
       titre: p === 'volume' ? 'Volume improbable, vérifiez-le' : p === 'temp' ? 'Température improbable, vérifiez-la'
@@ -214,10 +214,10 @@
     var d = Calc.dilution(V, mesure, cible);
     return {
       d: d,
-      texte: 'Renouveler ' + pct(d.part) + ' de l\'eau, soit ' + nf(d.m3, 1) + ' m³',
+      texte: 'Renouveler ' + pct(d.part) + ' de l\'eau, soit ' + nf(d.m3, 1) + '\u00a0m³',
       detail: 'Part d\'eau à renouveler = 1 − cible ÷ mesure = 1 − ' + enU(p, cible) + ' ÷ ' + enU(p, mesure) +
-        ' = ' + pct(d.part, 1) + ', soit ' + pct(d.part, 1) + ' × ' + nf(V) + ' m³ = ' + nf(d.m3, 1) +
-        ' m³ (l\'eau neuve ne contient pas de ' + nom + ').'
+        ' = ' + pct(d.part, 1) + ', soit ' + pct(d.part, 1) + ' × ' + nf(V) + '\u00a0m³ = ' + nf(d.m3, 1) +
+        '\u00a0m³ (l\'eau neuve ne contient pas de ' + nom + ').'
     };
   }
 
@@ -228,15 +228,15 @@
     var r = {
       q: q, unite: prod.unite,
       txt: prod.unite === 'g' ? masse(q) : volumeL(q),
-      nom: NOM_ACIDE[v.phProduit] + ' ' + nf(v.phPct, 1) + ' %'
+      nom: NOM_ACIDE[v.phProduit] + ' ' + nf(v.phPct, 1) + '\u00a0%'
     };
     if (v.phProduit === 'bisulfate') {
-      r.ligne = 'Bisulfate de sodium (120,06 g/mol, pureté ' + nf(v.phPct, 1) + ' %) : ' + nf(eq, 2) + ' × 120,06 ÷ ' +
+      r.ligne = 'Bisulfate de sodium (120,06 g/mol, pureté ' + nf(v.phPct, 1) + '\u00a0%) : ' + nf(eq, 2) + ' × 120,06 ÷ ' +
         nf(v.phPct / 100, 3) + ' = ' + masse(q) + '.';
     } else {
-      r.ligne = majuscule(NOM_ACIDE[v.phProduit]) + ' à ' + nf(v.phPct, 1) + ' % (densité ' + nf(prod.densite, 3) + ') : ' +
-        nf(v.phPct, 1) + ' % × ' + nf(prod.densite, 3) + ' × 1 000' + (v.phProduit === 'h2so4' ? ' × 2' : '') + ' ÷ ' +
-        (v.phProduit === 'hcl' ? '36,46' : '98,08') + ' = ' + nf(prod.eqParUnite, 2) + ' mol d\'acide par litre, donc ' +
+      r.ligne = majuscule(NOM_ACIDE[v.phProduit]) + ' à ' + nf(v.phPct, 1) + '\u00a0% (densité ' + nf(prod.densite, 3) + ') : ' +
+        nf(v.phPct, 1) + '\u00a0% × ' + nf(prod.densite, 3) + ' × 1\u202f000' + (v.phProduit === 'h2so4' ? ' × 2' : '') + ' ÷ ' +
+        (v.phProduit === 'hcl' ? '36,46' : '98,08') + ' = ' + nf(prod.eqParUnite, 2) + '\u00a0mol d\'acide par litre, donc ' +
         nf(eq, 2) + ' ÷ ' + nf(prod.eqParUnite, 2) + ' = ' + volumeL(q) + '.';
     }
     return r;
@@ -261,7 +261,7 @@
     var etat = v.ph < 7.0 ? 'low' : (v.ph > 7.4 ? 'high' : 'ok');
     var k = r.k;
     var detail = [
-      'Constantes à ' + nf(temp, 1) + ' °C avec ' + nf(selGL, 2) + ' g/L de sel' + etAussi('sel', selGL) + ' (force ionique ' + nf(k.I, 3) +
+      'Constantes à ' + nf(temp, 1) + '\u00a0°C avec ' + nf(selGL, 2) + '\u00a0g/L de sel' + etAussi('sel', selGL) + ' (force ionique ' + nf(k.I, 3) +
         ' mol/L) : pK1 = ' + nf(k.pK1, 2) + ', pK2 = ' + nf(k.pK2, 2) + ', pKa du stabilisant = ' + nf(k.pKcya, 2) + '.',
       'Alcalinité totale : TAC ' + enBase('tac', tac) + ' ÷ 50,04 = ' + mmol(r.alk0) + '.',
       'Part du stabilisant : ' + enBase('stab', stab) + ' ÷ 129,07 = ' + mmol(r.cyaMol) + ', ionisé à ' + pct(r.e0.f) +
@@ -285,9 +285,9 @@
       detail.push('Au pH ' + nf(v.phCible) + ' : carbonates ' + nf(r.ct * r.e1.s * 1000, 3) + ' + stabilisant ' +
         nf(r.cya1 * 1000, 3) + ' + eau ' + nf(r.e1.w * 1000, 4) + ' = ' + mmol(r.alk1) + '.');
       detail.push('Acide à apporter : ' + nf(r.alk0 * 1000, 3) + ' − ' + nf(r.alk1 * 1000, 3) + ' = ' + mmol(r.acide) +
-        ' × ' + nf(V * 1000, 0) + ' L = ' + nf(eq, 2) + ' mol.');
+        ' × ' + nf(V * 1000, 0) + '\u00a0L = ' + nf(eq, 2) + '\u00a0mol.');
       detail.push(a.ligne);
-      detail.push('TAC après correction : ' + nf(r.alk1 * 1000, 3) + ' mmol/L × 50,04 ≈ ' + nf(r.tacApres, 0) + ' mg/L' +
+      detail.push('TAC après correction : ' + nf(r.alk1 * 1000, 3) + '\u00a0mmol/L × 50,04 ≈ ' + nf(r.tacApres, 0) + '\u00a0mg/L' +
         etAussi('tac', r.tacApres) + '.');
       if (etat !== 'ok') todo = 'Ajouter ' + qTxt + ' de pH moins (' + nom + ')' + (ecart <= -0.3 ? ', en 2 ou 3 fois' : '') + '.';
     } else {
@@ -298,9 +298,9 @@
       detail.push('Le carbonate de sodium apporte 2 équivalents d\'alcalinité et 1 mole de carbone par mole. Au pH ' +
         nf(v.phCible) + ', chaque mole de carbone porte ' + nf(r.e1.s, 4) + ' équivalent.');
       detail.push('Carbonate nécessaire = (carbone × ' + nf(r.e1.s, 4) + ' + stabilisant + eau − alcalinité actuelle) ÷ (2 − ' +
-        nf(r.e1.s, 4) + ') = ' + mmol(r.base) + ' × ' + nf(V * 1000, 0) + ' L = ' + nf(mol, 2) + ' mol.');
-      detail.push('Carbonate de sodium (105,99 g/mol, pureté ' + PURETE_CARBONATE + ' %) : ' + nf(mol, 2) + ' × 105,99 ÷ 0,99 = ' + masse(g) + '.');
-      detail.push('TAC après correction : ' + nf(r.alk1 * 1000, 3) + ' mmol/L × 50,04 ≈ ' + nf(r.tacApres, 0) + ' mg/L' +
+        nf(r.e1.s, 4) + ') = ' + mmol(r.base) + ' × ' + nf(V * 1000, 0) + '\u00a0L = ' + nf(mol, 2) + '\u00a0mol.');
+      detail.push('Carbonate de sodium (105,99 g/mol, pureté ' + PURETE_CARBONATE + '\u00a0%) : ' + nf(mol, 2) + ' × 105,99 ÷ 0,99 = ' + masse(g) + '.');
+      detail.push('TAC après correction : ' + nf(r.alk1 * 1000, 3) + '\u00a0mmol/L × 50,04 ≈ ' + nf(r.tacApres, 0) + '\u00a0mg/L' +
         etAussi('tac', r.tacApres) + '.');
       if (etat !== 'ok') todo = 'Ajouter ' + masse(g) + ' de pH plus (carbonate de sodium).';
     }
@@ -326,8 +326,8 @@
     var notes = [];
     var detail = conversion('cl', v.cl, v.clCible);
     if (!isNaN(stab)) {
-      detail.push('Avec ' + enU('stab', stab) + ' de stabilisant, le chlore libre doit rester au-dessus de 5 % de ce taux, soit ' +
-        enU('cl', 0.05 * stab, 2) + ' (règle courante pour l\'électrolyse ; 7,5 % en chloration manuelle). Plage retenue : ' +
+      detail.push('Avec ' + enU('stab', stab) + ' de stabilisant, le chlore libre doit rester au-dessus de 5\u00a0% de ce taux, soit ' +
+        enU('cl', 0.05 * stab, 2) + ' (règle courante pour l\'électrolyse ; 7,5\u00a0% en chloration manuelle). Plage retenue : ' +
         plage('cl', mini, maxi) + '.');
       if (v.clCible < 0.05 * stab) notes.push('Le chlore visé (' + enU('cl', v.clCible) + ') est trop bas pour ' + enU('stab', stab) +
         ' de stabilisant : visez au moins ' + enU('cl', 0.05 * stab, 1) + '.');
@@ -337,41 +337,41 @@
     var prodInfo = '';
     if (v.clProd > 0 && v.clHeures > 0) {
       var parJour = v.clProd * v.clHeures / V;
-      prodInfo = 'À 100 %, votre électrolyseur produit ' + nf(v.clProd * v.clHeures, 0) + ' g de chlore par jour, soit ' + enU('cl', parJour, 2) + ' par jour.';
-      detail.push('Production par jour : ' + nf(v.clProd) + ' g/h × ' + nf(v.clHeures) + ' h = ' + nf(v.clProd * v.clHeures, 0) +
-        ' g, ÷ ' + nf(V) + ' m³ = ' + nf(parJour, 2) + ' mg/L par jour à 100 %.');
+      prodInfo = 'À 100\u00a0%, votre électrolyseur produit ' + nf(v.clProd * v.clHeures, 0) + '\u00a0g de chlore par jour, soit ' + enU('cl', parJour, 2) + ' par jour.';
+      detail.push('Production par jour : ' + nf(v.clProd) + '\u00a0g/h × ' + nf(v.clHeures) + '\u00a0h = ' + nf(v.clProd * v.clHeures, 0) +
+        '\u00a0g, ÷ ' + nf(V) + '\u00a0m³ = ' + nf(parJour, 2) + '\u00a0mg/L par jour à 100\u00a0%.');
     }
     var ecart = v.clCible - v.cl;
     if (ecart > 0.05) {
       var c = Calc.chlore(V, ecart, v.clProduit, v.clPct);
       var qTxt = c.unite === 'g' ? masse(c.quantite) : volumeL(c.quantite);
-      var nom = NOM_CHLORE[v.clProduit] + ' ' + nf(v.clPct, 1) + ' %';
-      detail.push('Écart : ' + nf(v.clCible) + ' − ' + nf(v.cl) + ' = ' + nf(ecart) + ' mg/L ; 1 mg/L dans 1 m³ = 1 g, donc ' +
-        nf(ecart) + ' × ' + nf(V) + ' m³ = ' + nf(c.actif, 1) + ' g de chlore actif.');
+      var nom = NOM_CHLORE[v.clProduit] + ' ' + nf(v.clPct, 1) + '\u00a0%';
+      detail.push('Écart : ' + nf(v.clCible) + ' − ' + nf(v.cl) + ' = ' + nf(ecart) + '\u00a0mg/L ; 1\u00a0mg/L dans 1\u00a0m³ = 1\u00a0g, donc ' +
+        nf(ecart) + ' × ' + nf(V) + '\u00a0m³ = ' + nf(c.actif, 1) + '\u00a0g de chlore actif.');
       var lignes = [];
       var todoTxt;
       if (v.clProd > 0) {
         var h = Calc.heuresElectrolyse(V, ecart, v.clProd);
-        detail.push('Électrolyseur : ' + nf(c.actif, 1) + ' g ÷ ' + nf(v.clProd) + ' g/h = ' + nf(h, 2) + ' h de production à 100 %.');
-        lignes.push('<p class="dose">' + duree(h) + ' d\'électrolyse à 100 %</p>');
+        detail.push('Électrolyseur : ' + nf(c.actif, 1) + '\u00a0g ÷ ' + nf(v.clProd) + '\u00a0g/h = ' + nf(h, 2) + '\u00a0h de production à 100\u00a0%.');
+        lignes.push('<p class="dose">' + duree(h) + ' d\'électrolyse à 100\u00a0%</p>');
         lignes.push('<p class="sub">ou, en chlore choc : ' + qTxt + ' ' + de(nom) + '.</p>');
-        todoTxt = 'Remonter le chlore : ' + duree(h) + ' d\'électrolyse à 100 % (mode boost), ou ' + qTxt + ' ' + de(NOM_CHLORE[v.clProduit]) + '.';
+        todoTxt = 'Remonter le chlore : ' + duree(h) + ' d\'électrolyse à 100\u00a0% (mode boost), ou ' + qTxt + ' ' + de(NOM_CHLORE[v.clProduit]) + '.';
         if (v.clHeures > 0 && h > v.clHeures) lignes.push('<p class="sub">C\'est plus qu\'une journée de filtration : le chlore choc est plus rapide.</p>');
       } else {
         lignes.push('<p class="dose">Ajouter ' + qTxt + ' de chlore choc</p><p class="sub">' + majuscule(nom) + '.</p>');
         todoTxt = 'Ajouter ' + qTxt + ' ' + de(NOM_CHLORE[v.clProduit]) + '.';
       }
       if (v.clProduit === 'liquide') {
-        detail.push('Chlore liquide à ' + nf(v.clPct, 1) + ' % de chlore actif (densité ≈ ' + nf(c.densite, 2) + ') : ' + nf(v.clPct, 1) +
-          ' × 10 × ' + nf(c.densite, 2) + ' = ' + nf(c.gParL, 0) + ' g de chlore par litre (≈ ' + nf(c.gParL / 3.17, 0) +
-          ' °chl), donc ' + nf(c.actif, 1) + ' ÷ ' + nf(c.gParL, 0) + ' = ' + volumeL(c.quantite) + '.');
+        detail.push('Chlore liquide à ' + nf(v.clPct, 1) + '\u00a0% de chlore actif (densité ≈ ' + nf(c.densite, 2) + ') : ' + nf(v.clPct, 1) +
+          ' × 10 × ' + nf(c.densite, 2) + ' = ' + nf(c.gParL, 0) + '\u00a0g de chlore par litre (≈ ' + nf(c.gParL / 3.17, 0) +
+          '\u00a0°chl), donc ' + nf(c.actif, 1) + ' ÷ ' + nf(c.gParL, 0) + ' = ' + volumeL(c.quantite) + '.');
       } else {
         detail.push(majuscule(NOM_CHLORE[v.clProduit]) + ' à ' + nf(v.clPct, 1) +
-          ' % de chlore actif : ' + nf(c.actif, 1) + ' ÷ ' + nf(v.clPct / 100, 3) + ' = ' + masse(c.quantite) + '.');
+          '\u00a0% de chlore actif : ' + nf(c.actif, 1) + ' ÷ ' + nf(v.clPct / 100, 3) + ' = ' + masse(c.quantite) + '.');
       }
       if (v.clProduit === 'dichlore') {
-        notes.push('Le dichlore ajoute aussi ' + enU('stab', c.stabAjoute, 1) + ' de stabilisant (0,9 mg/L par mg/L de chlore).');
-        detail.push('Stabilisant apporté par le dichlore : 0,9 × ' + nf(ecart) + ' = ' + nf(c.stabAjoute, 1) + ' mg/L.');
+        notes.push('Le dichlore ajoute aussi ' + enU('stab', c.stabAjoute, 1) + ' de stabilisant (0,9\u00a0mg/L par mg/L de chlore).');
+        detail.push('Stabilisant apporté par le dichlore : 0,9 × ' + nf(ecart) + ' = ' + nf(c.stabAjoute, 1) + '\u00a0mg/L.');
       }
       var conseil = v.clProduit === 'hypo'
         ? '<p class="sub">L\'hypochlorite de calcium se dissout d\'abord dans un seau d\'eau ; il augmente un peu la dureté calcique.</p>'
@@ -414,22 +414,22 @@
     if (ecart > 0.001) {
       var kg = Calc.sel(V, v.sel, v.selCible);
       var sacs = kg / SAC_SEL;
-      var sacsTxt = nf(sacs, 1) + ' sac' + (sacs >= 2 ? 's' : '') + ' de 25 kg';
+      var sacsTxt = nf(sacs, 1) + '\u00a0sac' + (sacs >= 2 ? 's' : '') + ' de 25\u00a0kg';
       if (Math.ceil(sacs) !== Math.round(sacs * 10) / 10) sacsTxt += ', ' + Math.ceil(sacs) + ' à acheter';
-      // Moins de 0,5 g/L : souvent une mesure lue dans une autre unité (3,5 g/L saisi en ppm)
+      // Moins de 0,5\ g/L : souvent une mesure lue dans une autre unité (3,5\ g/L saisi en ppm)
       var tresBas = v.sel > 0 && v.sel < 0.5
         ? 'Taux mesuré très bas pour une piscine au sel : vérifiez que l\'unité choisie est celle de la trousse.' : '';
       return {
         etat: etat,
-        html: '<p class="dose">Ajouter ' + nf(kg, 1) + ' kg de sel</p><p class="sub">Soit ' + sacsTxt + ' ; pour passer de ' +
+        html: '<p class="dose">Ajouter ' + nf(kg, 1) + '\u00a0kg de sel</p><p class="sub">Soit ' + sacsTxt + ' ; pour passer de ' +
           enU('sel', v.sel) + ' à ' + enU('sel', v.selCible) + '.' + (etat === 'ok' ? ' Facultatif : le taux est déjà dans la plage.' : '') + '</p>' +
           (tresBas ? note(tresBas) : ''),
         detail: conv.concat([
-          'Écart : ' + nf(v.selCible, 3) + ' − ' + nf(v.sel, 3) + ' = ' + nf(ecart, 3) + ' g/L.',
-          '1 g/L dans 1 m³ = 1 kg, donc ' + nf(ecart, 3) + ' × ' + nf(V) + ' m³ = ' + nf(kg, 1) + ' kg.',
-          'Sacs de 25 kg : ' + nf(kg, 1) + ' ÷ 25 = ' + nf(sacs, 2) + '.'
+          'Écart : ' + nf(v.selCible, 3) + ' − ' + nf(v.sel, 3) + ' = ' + nf(ecart, 3) + '\u00a0g/L.',
+          '1\u00a0g/L dans 1\u00a0m³ = 1\u00a0kg, donc ' + nf(ecart, 3) + ' × ' + nf(V) + '\u00a0m³ = ' + nf(kg, 1) + '\u00a0kg.',
+          'Sacs de 25\u00a0kg : ' + nf(kg, 1) + ' ÷ 25 = ' + nf(sacs, 2) + '.'
         ]),
-        todo: etat !== 'ok' ? 'Ajouter ' + nf(kg, 1) + ' kg de sel, soit ' + sacsTxt + ', électrolyseur arrêté.' + (tresBas ? ' ' + tresBas : '') : null
+        todo: etat !== 'ok' ? 'Ajouter ' + nf(kg, 1) + '\u00a0kg de sel, soit ' + sacsTxt + ', électrolyseur arrêté.' + (tresBas ? ' ' + tresBas : '') : null
       };
     }
     if (etat === 'high') {
@@ -463,11 +463,11 @@
       return {
         etat: etat,
         html: '<p class="dose">Ajouter ' + masse(g) + ' de stabilisant</p><p class="sub">Acide cyanurique ' + PURETE_STAB +
-          ' %, pour passer de ' + enU('stab', v.stab) + ' à ' + enU('stab', v.stabCible) + '.' + (etat === 'ok' ? ' Facultatif : le taux est déjà dans la plage.' : '') + '</p>',
+          '\u00a0%, pour passer de ' + enU('stab', v.stab) + ' à ' + enU('stab', v.stabCible) + '.' + (etat === 'ok' ? ' Facultatif : le taux est déjà dans la plage.' : '') + '</p>',
         detail: conversion('stab', v.stab, v.stabCible).concat([
-          'Écart : ' + nf(v.stabCible) + ' − ' + nf(v.stab) + ' = ' + nf(ecart) + ' mg/L.',
-          '1 mg/L dans 1 m³ = 1 g, donc ' + nf(ecart) + ' × ' + nf(V) + ' m³ = ' + masse(ecart * V) + ' de stabilisant pur.',
-          'Produit à ' + PURETE_STAB + ' % : ' + nf(ecart * V, 1) + ' ÷ 0,99 = ' + masse(g) + '.'
+          'Écart : ' + nf(v.stabCible) + ' − ' + nf(v.stab) + ' = ' + nf(ecart) + '\u00a0mg/L.',
+          '1\u00a0mg/L dans 1\u00a0m³ = 1\u00a0g, donc ' + nf(ecart) + ' × ' + nf(V) + '\u00a0m³ = ' + masse(ecart * V) + ' de stabilisant pur.',
+          'Produit à ' + PURETE_STAB + '\u00a0% : ' + nf(ecart * V, 1) + ' ÷ 0,99 = ' + masse(g) + '.'
         ]),
         todo: etat !== 'ok' ? 'Ajouter ' + masse(g) + ' de stabilisant (acide cyanurique).' : null
       };
@@ -479,7 +479,7 @@
       return {
         etat: etat,
         html: '<p class="dose">' + dl.texte + '</p><p class="sub">Le stabilisant ne s\'élimine que par renouvellement d\'eau. ' +
-          (cible < 50 ? 'Au minimum ' + pct(d50.part) + ' (' + nf(d50.m3, 1) + ' m³) pour revenir à ' + approx('stab', 50) + '.' : '') + '</p>',
+          (cible < 50 ? 'Au minimum ' + pct(d50.part) + ' (' + nf(d50.m3, 1) + '\u00a0m³) pour revenir à ' + approx('stab', 50) + '.' : '') + '</p>',
         detail: [dl.detail],
         todo: dl.texte + ' pour baisser le stabilisant, puis remesurer.'
       };
@@ -515,13 +515,13 @@
         ' à ' + enU('phos', cible) + '.' + (etat === 'ok' ? ' Facultatif : le taux est déjà sous ' + approx('phos', 100) + '.' : '') +
         ' Ne dépassez pas la dose maximale par traitement de l\'étiquette : au-delà, traitez en plusieurs fois.</p>',
       detail: conversion('phos', v.phos, cible).concat([
-        'Dose de l\'étiquette : ' + nf(v.phosMl) + ' mL pour ' + nf(v.phosM3) + ' m³ et ' + nf(v.phosPpb) + ' ppb, soit ' +
-          nf(parUnite, 4) + ' mL par m³ et par ppb.',
-        'Écart : ' + nf(v.phos) + ' − ' + nf(cible) + ' = ' + nf(ecart) + ' ppb.',
+        'Dose de l\'étiquette : ' + nf(v.phosMl) + '\u00a0mL pour ' + nf(v.phosM3) + '\u00a0m³ et ' + nf(v.phosPpb) + '\u00a0ppb, soit ' +
+          nf(parUnite, 4) + '\u00a0mL par m³ et par ppb.',
+        'Écart : ' + nf(v.phos) + ' − ' + nf(cible) + ' = ' + nf(ecart) + '\u00a0ppb.',
         'Dose : ' + nf(v.phosMl) + ' × (' + nf(V) + ' ÷ ' + nf(v.phosM3) + ') × (' + nf(ecart) + ' ÷ ' + nf(v.phosPpb) + ') = ' +
-          nf(ml, 0) + ' mL.'
+          nf(ml, 0) + '\u00a0mL.'
       ]),
-      todo: etat !== 'ok' ? 'Verser ' + volumeL(ml / 1000) + ' d\'anti-phosphates, filtration 24 h, puis laver le filtre.' : null
+      todo: etat !== 'ok' ? 'Verser ' + volumeL(ml / 1000) + ' d\'anti-phosphates, filtration 24\u00a0h, puis laver le filtre.' : null
     };
   }
 
@@ -543,10 +543,10 @@
           enU('tac', v.tac) + ' à ' + enU('tac', v.tacCible) + '. Il change peu le pH : remesurez-le quelques heures après.' +
           (etat === 'ok' ? ' Facultatif : le TAC est déjà dans la plage.' : '') + '</p>',
         detail: conv.concat([
-          'Écart : ' + nf(v.tacCible) + ' − ' + nf(v.tac) + ' = ' + nf(ecart) + ' mg/L de CaCO₃, soit ' + nf(ecart) + ' ÷ 50,04 = ' +
-            nf(ecart / 50.04, 3) + ' mmol/L.',
-          'Bicarbonate de sodium (84,01 g/mol, 1 équivalent par mole) : 84,01 ÷ 50,04 = 1,68 g par m³ et par mg/L.',
-          'Dose : ' + nf(ecart) + ' × 1,68 × ' + nf(V) + ' m³ = ' + masse(g) + '.'
+          'Écart : ' + nf(v.tacCible) + ' − ' + nf(v.tac) + ' = ' + nf(ecart) + '\u00a0mg/L de CaCO₃, soit ' + nf(ecart) + ' ÷ 50,04 = ' +
+            nf(ecart / 50.04, 3) + '\u00a0mmol/L.',
+          'Bicarbonate de sodium (84,01 g/mol, 1 équivalent par mole) : 84,01 ÷ 50,04 = 1,68\u00a0g par m³ et par mg/L.',
+          'Dose : ' + nf(ecart) + ' × 1,68 × ' + nf(V) + '\u00a0m³ = ' + masse(g) + '.'
         ]),
         todo: etat !== 'ok' ? 'Ajouter ' + masse(g) + ' de TAC plus (bicarbonate de sodium), puis remesurer le pH.' : null
       };
@@ -560,9 +560,9 @@
           ', pour baisser le TAC de ' + enU('tac', v.tac) + ' à ' + enU('tac', v.tacCible) + ', en plusieurs fois : descendez le pH vers 7,0, ' +
           'aérez l\'eau (cascade, buses vers la surface) pour le faire remonter, puis recommencez. Ne descendez pas sous 7,0.</p>',
         detail: conv.concat([
-          'Écart : ' + nf(v.tac) + ' − ' + nf(v.tacCible) + ' = ' + nf(-ecart) + ' mg/L de CaCO₃, soit ' + nf(-ecart) + ' ÷ 50,04 = ' +
-            nf(-ecart / 50.04, 3) + ' mmol/L d\'acide (l\'aération chasse le CO₂ formé, le pH revient sans que le TAC remonte).',
-          'Total : ' + nf(-ecart / 50.04, 3) + ' mmol/L × ' + nf(V * 1000, 0) + ' L = ' + nf(eq, 2) + ' mol.',
+          'Écart : ' + nf(v.tac) + ' − ' + nf(v.tacCible) + ' = ' + nf(-ecart) + '\u00a0mg/L de CaCO₃, soit ' + nf(-ecart) + ' ÷ 50,04 = ' +
+            nf(-ecart / 50.04, 3) + '\u00a0mmol/L d\'acide (l\'aération chasse le CO₂ formé, le pH revient sans que le TAC remonte).',
+          'Total : ' + nf(-ecart / 50.04, 3) + '\u00a0mmol/L × ' + nf(V * 1000, 0) + '\u00a0L = ' + nf(eq, 2) + '\u00a0mol.',
           a.ligne
         ]),
         todo: 'Baisser le TAC : environ ' + a.txt + ' de pH moins au total, en plusieurs fois avec aération entre deux, sans descendre sous pH 7,0, puis remesurer le pH.'
@@ -580,22 +580,22 @@
   // Sel et stabilisant partent avec l'eau renouvelée (lavages du filtre, éclaboussures, débordements) :
   // le sel ajouté par an donne la part d'eau renouvelée, donc la perte de stabilisant. Le pH moins
   // compense chaque semaine la remontée due à l'électrolyse (dégazage du CO₂).
-  var PERIODE = { 1: 'tous les mois', 2: 'tous les 2 mois', 3: 'tous les 3 mois', 4: 'tous les 4 mois', 6: 'tous les 6 mois' };
+  var PERIODE = { 1: 'tous les mois', 2: 'tous les 2\u00a0mois', 3: 'tous les 3\u00a0mois', 4: 'tous les 4\u00a0mois', 6: 'tous les 6\u00a0mois' };
   function calcEntretien(v) {
     var V = v.volume, mois = v.entMois;
-    var quand = PERIODE[mois] || 'tous les ' + mois + ' mois';
-    var sur = mois === 1 ? 'sur un mois' : 'sur ' + mois + ' mois';
+    var quand = PERIODE[mois] || 'tous les ' + mois + '\u00a0mois';
+    var sur = mois === 1 ? 'sur un mois' : 'sur ' + mois + '\u00a0mois';
     var blocs = [], detail = [], notes = [];
     var avecStab = v.stabCible > 0;
     var tips = [
       '<strong>Sans mesure :</strong> le pH moins chaque semaine, le sel et le stabilisant ' + quand + '.',
-      '<strong>Toutes les 2 semaines :</strong> pH et chlore libre à la bandelette. Si le pH reste au-dessus de 7,4, ' +
+      '<strong>Toutes les 2\u00a0semaines :</strong> pH et chlore libre à la bandelette. Si le pH reste au-dessus de 7,4, ' +
         'augmentez la remontée saisie ; s\'il descend sous 7,0, réduisez-la. Si le chlore baisse, montez la production de l\'électrolyseur.',
       '<strong>À chaque ajout de sel :</strong> une analyse complète (sel, stabilisant, TAC, phosphates), corrigée avec les cartes ci-dessus. ' +
         'Si le sel mesuré reste bas ou monte d\'un ajout à l\'autre, ajustez le nombre de sacs par an.'
     ];
     if (v.selCible > 0) {
-      tips.push('<strong>Après un débordement ou une vidange partielle :</strong> par m³ d\'eau neuve, ' + nf(v.selCible, 2) + ' kg de sel' +
+      tips.push('<strong>Après un débordement ou une vidange partielle :</strong> par m³ d\'eau neuve, ' + nf(v.selCible, 2) + '\u00a0kg de sel' +
         (avecStab ? ' et ' + masse(Calc.stabilisant(1, 0, v.stabCible, PURETE_STAB)) + ' de stabilisant' : '') + ', sans attendre la date prévue.');
     }
     if (!(V > 0)) return { vide: true, html: '<p class="sub">' + texteVolume(v) + '</p>', detail: [], tips: tips };
@@ -614,31 +614,31 @@
       var selMin = Math.max(0, v.selCible - kg / V), selMinAn = Math.max(0, v.selCible - kgAn / V);
       detail.push('Le sel ne s\'use pas : l\'électrolyseur le change en chlore, qui redevient du sel. Il ne part qu\'avec l\'eau ' +
         '(lavages du filtre, éclaboussures, débordements, vidanges), et le stabilisant avec lui.');
-      detail.push('Sel ajouté par an : ' + nf(v.entSel) + ' × 25 kg = ' + nf(kgAn, 1) + ' kg. Au taux visé (' + enBase('sel', v.selCible) +
-        '), le bassin en contient ' + nf(v.selCible, 3) + ' × ' + nf(V) + ' m³ = ' + nf(stock, 1) + ' kg (1 g/L dans 1 m³ = 1 kg).');
-      detail.push('Eau renouvelée par an : ' + nf(kgAn, 1) + ' ÷ ' + nf(stock, 1) + ' = ' + pct(r, 1) + ' du bassin, soit ' + nf(r * V, 1) + ' m³.');
-      detail.push('Sel ' + quand + ' : ' + nf(kgAn, 1) + ' kg × ' + mois + ' ÷ 12 = ' + nf(kg, 1) + ' kg, soit ' + nf(sacs, 2) + ' sac de 25 kg.');
-      var dose = majuscule(quand) + ' : ' + nf(kg, 1) + ' kg de sel';
-      var sub = 'Sel : ' + nf(sacs, 2) + ' sac' + (sacs >= 2 ? 's' : '') + ' de 25 kg, électrolyseur arrêté jusqu\'à dissolution.';
+      detail.push('Sel ajouté par an : ' + nf(v.entSel) + ' × 25\u00a0kg = ' + nf(kgAn, 1) + '\u00a0kg. Au taux visé (' + enBase('sel', v.selCible) +
+        '), le bassin en contient ' + nf(v.selCible, 3) + ' × ' + nf(V) + '\u00a0m³ = ' + nf(stock, 1) + '\u00a0kg (1\u00a0g/L dans 1\u00a0m³ = 1\u00a0kg).');
+      detail.push('Eau renouvelée par an : ' + nf(kgAn, 1) + ' ÷ ' + nf(stock, 1) + ' = ' + pct(r, 1) + ' du bassin, soit ' + nf(r * V, 1) + '\u00a0m³.');
+      detail.push('Sel ' + quand + ' : ' + nf(kgAn, 1) + '\u00a0kg × ' + mois + ' ÷ 12 = ' + nf(kg, 1) + '\u00a0kg, soit ' + nf(sacs, 2) + '\u00a0sac de 25\u00a0kg.');
+      var dose = majuscule(quand) + ' : ' + nf(kg, 1) + '\u00a0kg de sel';
+      var sub = 'Sel : ' + nf(sacs, 2) + '\u00a0sac' + (sacs >= 2 ? 's' : '') + ' de 25\u00a0kg, électrolyseur arrêté jusqu\'à dissolution.';
       var avant = 'le sel n\'est descendu qu\'à ' + approx('sel', selMin), avantAn = approx('sel', selMinAn);
       if (avecStab) {
         var perteAn = r * v.stabCible, perte = perteAn * mois / 12;
         var g = Calc.stabilisant(V, 0, perte, PURETE_STAB);
         var stabMin = Math.max(0, v.stabCible - perte), stabMinAn = Math.max(0, v.stabCible - perteAn);
-        detail.push('Stabilisant parti avec la même eau : ' + pct(r, 1) + ' × ' + nf(v.stabCible) + ' mg/L = ' + nf(perteAn, 2) +
-          ' mg/L par an, soit ' + nf(perteAn, 2) + ' × ' + mois + ' ÷ 12 = ' + nf(perte, 2) + ' mg/L ' + quand + '.');
-        detail.push('Stabilisant ' + quand + ' : ' + nf(perte, 2) + ' mg/L × ' + nf(V) + ' m³ = ' + nf(perte * V, 1) +
-          ' g pur, ÷ 0,99 = ' + masse(g) + ' d\'acide cyanurique à ' + PURETE_STAB + ' %.');
+        detail.push('Stabilisant parti avec la même eau : ' + pct(r, 1) + ' × ' + nf(v.stabCible) + '\u00a0mg/L = ' + nf(perteAn, 2) +
+          '\u00a0mg/L par an, soit ' + nf(perteAn, 2) + ' × ' + mois + ' ÷ 12 = ' + nf(perte, 2) + '\u00a0mg/L ' + quand + '.');
+        detail.push('Stabilisant ' + quand + ' : ' + nf(perte, 2) + '\u00a0mg/L × ' + nf(V) + '\u00a0m³ = ' + nf(perte * V, 1) +
+          '\u00a0g pur, ÷ 0,99 = ' + masse(g) + ' d\'acide cyanurique à ' + PURETE_STAB + '\u00a0%.');
         detail.push('Juste avant l\'ajout : sel ' + nf(v.selCible, 3) + ' − ' + nf(kg, 1) + ' ÷ ' + nf(V) + ' = ' + nf(selMin, 3) +
-          ' g/L, stabilisant ' + nf(v.stabCible) + ' − ' + nf(perte, 2) + ' = ' + nf(stabMin, 1) + ' mg/L. Avec un seul ajout par an : ' +
-          nf(selMinAn, 3) + ' g/L et ' + nf(stabMinAn, 1) + ' mg/L.');
+          '\u00a0g/L, stabilisant ' + nf(v.stabCible) + ' − ' + nf(perte, 2) + ' = ' + nf(stabMin, 1) + '\u00a0mg/L. Avec un seul ajout par an : ' +
+          nf(selMinAn, 3) + '\u00a0g/L et ' + nf(stabMinAn, 1) + '\u00a0mg/L.');
         dose += ' et ' + masse(g) + ' de stabilisant';
-        sub += ' Stabilisant : acide cyanurique ' + PURETE_STAB + ' %, en chaussette dans le skimmer.';
+        sub += ' Stabilisant : acide cyanurique ' + PURETE_STAB + '\u00a0%, en chaussette dans le skimmer.';
         avant += ' et le stabilisant à ' + approx('stab', stabMin);
         avantAn += ' et ' + approx('stab', stabMinAn);
       } else {
         detail.push('Juste avant l\'ajout : sel ' + nf(v.selCible, 3) + ' − ' + nf(kg, 1) + ' ÷ ' + nf(V) + ' = ' + nf(selMin, 3) +
-          ' g/L ; avec un seul ajout par an : ' + nf(selMinAn, 3) + ' g/L.');
+          '\u00a0g/L ; avec un seul ajout par an : ' + nf(selMinAn, 3) + '\u00a0g/L.');
         sub += ' Stabilisant : saisissez le taux visé (carte Stabilisant) pour sa dose.';
       }
       blocs.push('<p class="dose">' + dose + '</p><p class="sub">' + sub + '</p><p class="sub">Juste avant chaque ajout, ' + avant +
@@ -667,14 +667,14 @@
       var totalTxt = a.unite === 'g' ? masse(total) : volumeL(total);
       var baisseTac = rp.acide * Calc.CACO3_EQ * 1000;   // mg/L de TAC par semaine
       detail.push('pH moins : chaque semaine, le pH remonte de ' + nf(v.entPh) + ' et revient de ' + nf(haut) + ' à ' + nf(phV) +
-        '. Calcul au TAC ' + tacSrc + ' (' + enBase('tac', tac) + '), avec ' + nf(stab) + ' mg/L de stabilisant et ' + nf(selGL, 2) +
-        ' g/L de sel, à ' + nf(temp, 1) + ' °C (modèle de la carte pH).');
+        '. Calcul au TAC ' + tacSrc + ' (' + enBase('tac', tac) + '), avec ' + nf(stab) + '\u00a0mg/L de stabilisant et ' + nf(selGL, 2) +
+        '\u00a0g/L de sel, à ' + nf(temp, 1) + '\u00a0°C (modèle de la carte pH).');
       detail.push('Alcalinité : ' + mmol(rp.alk0) + ' à pH ' + nf(haut) + ', ' + mmol(rp.alk1) + ' à pH ' + nf(phV) + ' ; acide : ' +
-        mmol(rp.acide) + ' × ' + nf(V * 1000, 0) + ' L = ' + nf(eq, 2) + ' mol par semaine.');
+        mmol(rp.acide) + ' × ' + nf(V * 1000, 0) + '\u00a0L = ' + nf(eq, 2) + '\u00a0mol par semaine.');
       detail.push(a.ligne);
-      detail.push(majuscule(sur) + ' (' + semaines + ' semaines) : ' + semaines + ' × ' + a.txt + ' = ' + totalTxt + '.');
-      detail.push('L\'acide retire autant de TAC : ' + nf(rp.acide * 1000, 3) + ' mmol/L × 50,04 = ' + nf(baisseTac, 1) + ' mg/L par semaine, soit ' +
-        nf(baisseTac * semaines, 0) + ' mg/L ' + sur + ' sans eau neuve.');
+      detail.push(majuscule(sur) + ' (' + semaines + '\u00a0semaines) : ' + semaines + ' × ' + a.txt + ' = ' + totalTxt + '.');
+      detail.push('L\'acide retire autant de TAC : ' + nf(rp.acide * 1000, 3) + '\u00a0mmol/L × 50,04 = ' + nf(baisseTac, 1) + '\u00a0mg/L par semaine, soit ' +
+        nf(baisseTac * semaines, 0) + '\u00a0mg/L ' + sur + ' sans eau neuve.');
       blocs.push('<p class="dose">Chaque semaine : ' + a.txt + ' de pH moins</p><p class="sub">' + majuscule(a.nom) +
         ', pour ramener le pH de ' + nf(haut) + ' à ' + nf(phV) + '. Soit ' + totalTxt + ' ' + sur +
         ', à verser semaine après semaine : d\'un coup, le pH chuterait.</p>');
@@ -725,7 +725,7 @@
       out.textContent = 'Une dimension ne peut pas être négative : corrigez la saisie.';
       btn.disabled = true;
     } else if (V > 0) {
-      out.textContent = 'Volume : ' + txt + ' × ' + nf(p, 2) + ' m de profondeur moyenne = ' + nf(V, 1) + ' m³';
+      out.textContent = 'Volume : ' + txt + ' × ' + nf(p, 2) + '\u00a0m de profondeur moyenne = ' + nf(V, 1) + '\u00a0m³';
       out.classList.add('calcule');
       btn.disabled = false;
       btn.dataset.v = String(Math.round(V * 10) / 10).replace('.', ',');
