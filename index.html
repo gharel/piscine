@@ -13,7 +13,7 @@
 <title>Calculateur piscine au sel</title>
 <meta name="description" content="Doses de pH, chlore, sel, stabilisant, anti-phosphates et TAC pour une piscine au sel avec électrolyseur, selon le volume et les unités de votre trousse, avec le détail des calculs.">
 <script src="mode.js"></script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b6c8d'/%3E%3Cg transform='translate(6 6) scale(.833)' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CclipPath id=%22c-pool%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22/%3E%3C/clipPath%3E%3C/defs%3E %3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231b6c8d%22/%3E %3Cg clip-path=%22url%28%23c-pool%29%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%224%22 stroke-linecap=%22round%22%3E %3Cg%3E%3Cpath d=%22M-20 24q5-6 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0%22/%3E%3C/g%3E %3Cg%3E%3Cpath d=%22M-20 34q5-6 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0%22/%3E%3C/g%3E %3Cg%3E%3Cpath d=%22M-20 44q5-6 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0%22/%3E%3C/g%3E %3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="socle-shadcn.css">
 <style>
 /* Socle commun des applis perso (socle-shadcn.css, maître dans perso/socle) : jetons shadcn/ui.
@@ -84,7 +84,7 @@ header p { margin: 0 0 16px; color: var(--muted-foreground); }
 }
 .f > input:focus-visible, .f > select:focus-visible, .saisie:focus-within {
   outline: none; border-color: var(--ring);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 35%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent);
 }
 .f select option, .unite select option { background: var(--popover); color: var(--popover-foreground); font-weight: 400; }
 /* Champ avec unité : groupe de champ (la valeur, puis l'unité accolée à droite, menu ou texte fixe) */
@@ -130,8 +130,8 @@ fieldset .grid { margin-top: 8px; }
   border-radius: var(--radius-lg); border: 1px solid var(--border);
   background: var(--muted);
 }
-.result.ok { background: var(--success-soft); border-color: color-mix(in oklch, var(--success) 30%, transparent); }
-.result.low, .result.high { background: var(--warning-soft); border-color: color-mix(in oklch, var(--warning) 30%, transparent); }
+.result.ok { background: var(--success-soft); border-color: color-mix(in oklab, var(--success) 30%, transparent); }
+.result.low, .result.high { background: var(--warning-soft); border-color: color-mix(in oklab, var(--warning) 30%, transparent); }
 .result.empty { color: var(--muted-foreground); }
 .result p { margin: 4px 0 0; }
 .result .dose { font-size: var(--text-lg); font-weight: 600; margin: 0; color: var(--foreground); }
@@ -169,7 +169,7 @@ button {
   border: 1px solid transparent; background: var(--primary); color: var(--primary-foreground);
   transition: background-color var(--duree) var(--ease), color var(--duree) var(--ease);
 }
-button:hover { background: color-mix(in oklch, var(--primary) 90%, var(--background)); }
+button:hover { background: color-mix(in oklab, var(--primary) 90%, var(--background)); }
 button.ghost { background: var(--background); color: var(--foreground); border-color: var(--input); box-shadow: var(--shadow-xs); }
 button.ghost:hover { background: var(--accent); color: var(--accent-foreground); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
@@ -194,9 +194,9 @@ ol.resume li {
   padding: 12px 16px; border-radius: var(--radius-lg);
   border: 1px solid var(--border); background: var(--card);
 }
-ol.resume li.ok { background: var(--success-soft); border-color: color-mix(in oklch, var(--success) 30%, transparent); }
-ol.resume li.low, ol.resume li.high { background: var(--warning-soft); border-color: color-mix(in oklch, var(--warning) 30%, transparent); }
-ol.resume li.bad { background: var(--destructive-soft); border-color: color-mix(in oklch, var(--destructive) 30%, transparent); }
+ol.resume li.ok { background: var(--success-soft); border-color: color-mix(in oklab, var(--success) 30%, transparent); }
+ol.resume li.low, ol.resume li.high { background: var(--warning-soft); border-color: color-mix(in oklab, var(--warning) 30%, transparent); }
+ol.resume li.bad { background: var(--destructive-soft); border-color: color-mix(in oklab, var(--destructive) 30%, transparent); }
 ol.resume li.empty { background: var(--muted); color: var(--muted-foreground); }
 .r-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .r-nom { flex: 1 1 auto; font-weight: 600; }
@@ -224,7 +224,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
 </svg>
 <div class="ui-appbar">
   <p class="ui-appbar__brand">
-    <svg class="ui-appbar__icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--primary)"/><g transform="translate(6 6) scale(.833)" fill="none" stroke="var(--primary-foreground)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></g></svg>
+    <svg class="ui-appbar__icon" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="c-piscine"><rect width="64" height="64" rx="14"/></clipPath></defs> <rect width="64" height="64" rx="14" fill="var(--primary)"/> <g clip-path="url(#c-piscine)" fill="none" stroke="var(--primary-foreground)" stroke-width="4" stroke-linecap="round"> <g><path d="M-20 24q5-6 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0"/></g> <g><path d="M-20 34q5-6 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0"/></g> <g><path d="M-20 44q5-6 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0"/></g> </g></svg>
     Piscine
   </p>
   <div class="ui-appbar__actions">
