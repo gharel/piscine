@@ -231,7 +231,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
   <div class="card-head"><h2 class="ui-card__title" id="t-bassin">Votre bassin</h2></div>
   <div class="grid">
     <label class="f">Volume (m³)<input class="ui-input" id="volume" data-save inputmode="decimal" autocomplete="off"></label>
-    <label class="f adv">Température de l'eau (°C)<input class="ui-input" id="temp" data-save inputmode="decimal" autocomplete="off"></label>
+    <label class="f adv">Température de l’eau (°C)<input class="ui-input" id="temp" data-save inputmode="decimal" autocomplete="off"></label>
   </div>
   <details id="vol-aide">
     <summary>Calculer le volume</summary>
@@ -263,8 +263,8 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
     <label class="f">Phosphates<span class="saisie"><input class="ui-input" data-lien="phos" inputmode="decimal" autocomplete="off"><span class="unite"><select data-lien="phos-unite" aria-label="Unité des phosphates"></select></span></span><span class="mini" id="m-phos"></span></label>
     <label class="f">TAC<span class="saisie"><input class="ui-input" data-lien="tac" inputmode="decimal" autocomplete="off"><span class="unite"><select data-lien="tac-unite" aria-label="Unité du TAC"></select></span></span><span class="mini" id="m-tac"></span></label>
   </div>
-  <p class="hint">Choisissez l'unité affichée par votre trousse à côté de chaque mesure : les doses en tiennent compte. Sel : 1&nbsp;g/L = 1&#8239;000&nbsp;ppm. Pour le chlore, le stabilisant et le TAC, mg/L et ppm sont identiques.</p>
-  <h3>À faire, dans l'ordre</h3>
+  <p class="hint">Choisissez l’unité affichée par votre trousse à côté de chaque mesure : les doses en tiennent compte. Sel : 1&nbsp;g/L = 1&#8239;000&nbsp;ppm. Pour le chlore, le stabilisant et le TAC, mg/L et ppm sont identiques.</p>
+  <h3>À faire, dans l’ordre</h3>
   <ol class="resume" id="resume" aria-live="polite"></ol>
 </section>
 
@@ -301,7 +301,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
     </label>
     <label class="f"><span id="ph-pct-label">Pureté (%)</span><input class="ui-input" id="ph-pct" data-save inputmode="decimal" autocomplete="off"></label>
   </div>
-  <p class="hint adv"><strong>Conseillé :</strong> viser 7,2 (plage 7,0 à 7,4). L'électrolyse fait monter le pH : contrôlez-le chaque semaine. Plus il est bas, plus le chlore est actif. pH plus : carbonate de sodium. Le TAC (dernière carte) se corrige avant le pH.</p>
+  <p class="hint adv"><strong>Conseillé :</strong> viser 7,2 (plage 7,0 à 7,4). L’électrolyse fait monter le pH : contrôlez-le chaque semaine. Plus il est bas, plus le chlore est actif. pH plus : carbonate de sodium. Le TAC (dernière carte) se corrige avant le pH.</p>
   <div class="ui-alert result" id="r-ph" aria-live="polite"></div>
   <details class="adv"><summary>Détail du calcul</summary><ol class="calc" id="d-ph"></ol></details>
 </section>
@@ -326,7 +326,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
     </label>
     <label class="f">Chlore actif (%)<input class="ui-input" id="cl-pct" data-save inputmode="decimal" autocomplete="off"></label>
   </div>
-  <p class="hint adv"><strong>Conseillé :</strong> viser <span data-uv="cl" data-a="2"></span> (plage <span data-uv="cl" data-a="1" data-b="3"></span>), et au moins 5&nbsp;% du stabilisant : <span data-uv="cl" data-a="1.5" data-b="2"></span> pour <span data-uv="stab" data-a="30" data-b="40"></span> de stabilisant. 1&nbsp;mg/L = 1&nbsp;ppm. La production en g/h est sur la notice de l'électrolyseur (souvent 10 à 35&nbsp;g/h).</p>
+  <p class="hint adv"><strong>Conseillé :</strong> viser <span data-uv="cl" data-a="2"></span> (plage <span data-uv="cl" data-a="1" data-b="3"></span>), et au moins 5&nbsp;% du stabilisant : <span data-uv="cl" data-a="1.5" data-b="2"></span> pour <span data-uv="stab" data-a="30" data-b="40"></span> de stabilisant. 1&nbsp;mg/L = 1&nbsp;ppm. La production en g/h est sur la notice de l’électrolyseur (souvent 10 à 35&nbsp;g/h).</p>
   <div class="ui-alert result" id="r-cl" aria-live="polite"></div>
   <details class="adv"><summary>Détail du calcul</summary><ol class="calc" id="d-cl"></ol></details>
 </section>
@@ -337,7 +337,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
     <label class="f">Mesuré<span class="saisie"><input class="ui-input" id="sel" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="sel-unite" data-save aria-label="Unité du sel"></select></span></span></label>
     <label class="f adv">Visé<span class="saisie"><input class="ui-input" id="sel-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="sel"></span></span></label>
   </div>
-  <p class="hint adv"><strong>Conseillé :</strong> le taux de la notice de votre électrolyseur, souvent <span data-uv="sel" data-a="4" data-b="5"></span> (<span data-uv="sel" data-a="1.5" data-b="2"></span> pour les modèles basse salinité). Trop bas, l'électrolyseur se met en défaut ; trop haut, il corrode. Unités des trousses : 1&nbsp;g/L = 1&#8239;000&nbsp;ppm (mg/L) = 1&nbsp;ppt (‰) = 0,1&nbsp;%.</p>
+  <p class="hint adv"><strong>Conseillé :</strong> le taux de la notice de votre électrolyseur, souvent <span data-uv="sel" data-a="4" data-b="5"></span> (<span data-uv="sel" data-a="1.5" data-b="2"></span> pour les modèles basse salinité). Trop bas, l’électrolyseur se met en défaut ; trop haut, il corrode. Unités des trousses : 1&nbsp;g/L = 1&#8239;000&nbsp;ppm (mg/L) = 1&nbsp;ppt (‰) = 0,1&nbsp;%.</p>
   <div class="ui-alert result" id="r-sel" aria-live="polite"></div>
   <details class="adv"><summary>Détail du calcul</summary><ol class="calc" id="d-sel"></ol></details>
 </section>
@@ -348,7 +348,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
     <label class="f">Mesuré<span class="saisie"><input class="ui-input" id="stab" data-save inputmode="decimal" autocomplete="off"><span class="unite"><select id="stab-unite" data-save aria-label="Unité du stabilisant"></select></span></span></label>
     <label class="f adv">Visé<span class="saisie"><input class="ui-input" id="stab-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="stab"></span></span></label>
   </div>
-  <p class="hint adv"><strong>Conseillé :</strong> viser <span data-uv="stab" data-a="30" data-b="40"></span> (plage <span data-uv="stab" data-a="20" data-b="50"></span>). L'acide cyanurique protège le chlore du soleil ; sous un soleil fort, visez plutôt <span data-uv="stab" data-a="40"></span>. Au-delà de <span data-uv="stab" data-a="50"></span>, il rend le chlore moins efficace. 1&nbsp;mg/L = 1&nbsp;ppm.</p>
+  <p class="hint adv"><strong>Conseillé :</strong> viser <span data-uv="stab" data-a="30" data-b="40"></span> (plage <span data-uv="stab" data-a="20" data-b="50"></span>). L’acide cyanurique protège le chlore du soleil ; sous un soleil fort, visez plutôt <span data-uv="stab" data-a="40"></span>. Au-delà de <span data-uv="stab" data-a="50"></span>, il rend le chlore moins efficace. 1&nbsp;mg/L = 1&nbsp;ppm.</p>
   <div class="ui-alert result" id="r-stab" aria-live="polite"></div>
   <details class="adv"><summary>Détail du calcul</summary><ol class="calc" id="d-stab"></ol></details>
 </section>
@@ -360,7 +360,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
     <label class="f adv">Visé<span class="saisie"><input class="ui-input" id="phos-cible" data-save inputmode="decimal" autocomplete="off"><span class="unite fixe" data-unite="phos"></span></span></label>
   </div>
   <fieldset class="adv">
-    <legend>Dose indiquée sur l'étiquette du produit</legend>
+    <legend>Dose indiquée sur l’étiquette du produit</legend>
     <div class="grid">
       <label class="f">Quantité (mL)<input class="ui-input" id="phos-ml" data-save inputmode="decimal" autocomplete="off"></label>
       <label class="f">pour un volume (m³)<input class="ui-input" id="phos-m3" data-save inputmode="decimal" autocomplete="off"></label>
@@ -381,15 +381,15 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
   <p class="hint adv"><strong>Conseillé :</strong> viser <span data-uv="tac" data-a="80" data-b="90"></span> (plage <span data-uv="tac" data-a="80" data-b="120"></span>). Avec un électrolyseur, le bas de la plage limite la remontée du pH. À corriger avant le pH. Unités des trousses : 1&nbsp;ppm = 1&nbsp;mg/L, 1&nbsp;°f = 10&nbsp;mg/L, 1&nbsp;°dH = 17,85&nbsp;mg/L.</p>
   <div class="ui-alert result" id="r-tac" aria-live="polite"></div>
   <details>
-    <summary>Qu'est-ce que le TAC ?</summary>
+    <summary>Qu’est-ce que le TAC ?</summary>
     <div class="explain">
-      <p>Le TAC (titre alcalimétrique complet, ou alcalinité totale) mesure la capacité de l'eau à résister aux variations de pH : c'est son amortisseur, fait surtout de bicarbonates. Il s'exprime en mg/L de CaCO₃ (ou ppm), en degrés français (1&nbsp;°f = 10&nbsp;mg/L) ou, sur certaines trousses, en degrés allemands (1&nbsp;°dH = 17,85&nbsp;mg/L).</p>
+      <p>Le TAC (titre alcalimétrique complet, ou alcalinité totale) mesure la capacité de l’eau à résister aux variations de pH : c’est son amortisseur, fait surtout de bicarbonates. Il s’exprime en mg/L de CaCO₃ (ou ppm), en degrés français (1&nbsp;°f = 10&nbsp;mg/L) ou, sur certaines trousses, en degrés allemands (1&nbsp;°dH = 17,85&nbsp;mg/L).</p>
       <ul>
-        <li><strong>Trop bas</strong> (moins de 80&nbsp;mg/L) : le pH fait le yoyo, une petite dose de pH moins le fait chuter, et l'eau devient agressive pour les joints et les métaux.</li>
-        <li><strong>Trop haut</strong> (plus de 120&nbsp;mg/L) : le pH remonte sans cesse, surtout avec un électrolyseur, dont les bulles chassent le CO₂. Il faut beaucoup d'acide, et l'eau entartre ou se trouble.</li>
-        <li><strong>Toujours avant le pH</strong> : corrigez le TAC, attendez quelques heures, remesurez le pH, puis corrigez-le. Plus le TAC est haut, plus il faut d'acide pour baisser le pH.</li>
+        <li><strong>Trop bas</strong> (moins de 80&nbsp;mg/L) : le pH fait le yoyo, une petite dose de pH moins le fait chuter, et l’eau devient agressive pour les joints et les métaux.</li>
+        <li><strong>Trop haut</strong> (plus de 120&nbsp;mg/L) : le pH remonte sans cesse, surtout avec un électrolyseur, dont les bulles chassent le CO₂. Il faut beaucoup d’acide, et l’eau entartre ou se trouble.</li>
+        <li><strong>Toujours avant le pH</strong> : corrigez le TAC, attendez quelques heures, remesurez le pH, puis corrigez-le. Plus le TAC est haut, plus il faut d’acide pour baisser le pH.</li>
         <li><strong>Le monter</strong> : bicarbonate de sodium (TAC plus), 1,68&nbsp;g par m³ pour 1&nbsp;mg/L. Il change peu le pH.</li>
-        <li><strong>Le baisser</strong> : du pH moins pour descendre le pH vers 7,0, puis aérez l'eau (cascade, buses de refoulement vers la surface) : le pH remonte sans que le TAC remonte. Recommencez jusqu'au TAC visé.</li>
+        <li><strong>Le baisser</strong> : du pH moins pour descendre le pH vers 7,0, puis aérez l’eau (cascade, buses de refoulement vers la surface) : le pH remonte sans que le TAC remonte. Recommencez jusqu’au TAC visé.</li>
         <li>Une partie du TAC mesuré vient du stabilisant (environ un tiers de son taux) : le calcul du pH en tient compte.</li>
       </ul>
     </div>
@@ -398,7 +398,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
 </section>
 
 <section class="ui-card card adv" aria-labelledby="t-todo">
-  <div class="card-head"><h2 class="ui-card__title" id="t-todo">À faire, dans l'ordre</h2></div>
+  <div class="card-head"><h2 class="ui-card__title" id="t-todo">À faire, dans l’ordre</h2></div>
   <ol class="resume" id="todo" aria-live="polite"></ol>
 </section>
 
@@ -417,7 +417,7 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
     </label>
     <label class="f wide">Remontée du pH par semaine<input class="ui-input" id="ent-ph" data-save inputmode="decimal" placeholder="ex. 0,2" autocomplete="off"></label>
   </div>
-  <p class="hint"><strong>Principe :</strong> de petites doses régulières plutôt qu'un gros ajout par an. Un sel qui baisse fait chuter la production de l'électrolyseur, un stabilisant qui baisse laisse le soleil détruire le chlore : dans les deux cas, l'eau verdit. Le sel ne s'use pas, il part avec l'eau renouvelée, et le stabilisant avec lui : le sel ajouté par an donne la dose des deux. Remontée du pH : de combien il monte en une semaine sans correction, souvent 0,1 à 0,3 avec un électrolyseur.</p>
+  <p class="hint"><strong>Principe :</strong> de petites doses régulières plutôt qu’un gros ajout par an. Un sel qui baisse fait chuter la production de l’électrolyseur, un stabilisant qui baisse laisse le soleil détruire le chlore : dans les deux cas, l’eau verdit. Le sel ne s’use pas, il part avec l’eau renouvelée, et le stabilisant avec lui : le sel ajouté par an donne la dose des deux. Remontée du pH : de combien il monte en une semaine sans correction, souvent 0,1 à 0,3 avec un électrolyseur.</p>
   <div class="ui-alert result" id="r-ent" aria-live="polite"></div>
   <h3>Pour vérifier sans tout mesurer</h3>
   <ul class="tips" id="ent-tips"></ul>
@@ -431,10 +431,10 @@ table.reco { width: 100%; border-collapse: collapse; margin-top: 12px; font-size
     <li>Filtration en marche pendant chaque ajout et au moins quelques heures après.</li>
     <li>Un produit à la fois : attendez quelques heures entre deux produits et remesurez avant le suivant. Le TAC se corrige avant le pH.</li>
     <li>Ne mélangez jamais un acide (pH moins) et du chlore, ni dans un seau ni au même endroit du bassin.</li>
-    <li>Versez toujours le produit dans l'eau, jamais l'eau sur le produit. Gants et lunettes pour les acides.</li>
-    <li>Sel : électrolyseur arrêté jusqu'à dissolution complète, sel réparti dans le bassin, filtration 24&nbsp;h.</li>
-    <li>Stabilisant : il se dissout lentement (chaussette dans le skimmer ou seau d'eau tiède) ; ne lavez pas le filtre pendant 48&nbsp;h. Il ne baisse que par renouvellement d'eau.</li>
-    <li>Anti-phosphates : l'eau peut se troubler quelques heures ; filtration 24&nbsp;h, puis lavage du filtre et nouvelle mesure.</li>
+    <li>Versez toujours le produit dans l’eau, jamais l’eau sur le produit. Gants et lunettes pour les acides.</li>
+    <li>Sel : électrolyseur arrêté jusqu’à dissolution complète, sel réparti dans le bassin, filtration 24&nbsp;h.</li>
+    <li>Stabilisant : il se dissout lentement (chaussette dans le skimmer ou seau d’eau tiède) ; ne lavez pas le filtre pendant 48&nbsp;h. Il ne baisse que par renouvellement d’eau.</li>
+    <li>Anti-phosphates : l’eau peut se troubler quelques heures ; filtration 24&nbsp;h, puis lavage du filtre et nouvelle mesure.</li>
     <li>Baignade : attendez que le pH et le chlore soient revenus dans leur plage.</li>
   </ul>
   </details>
