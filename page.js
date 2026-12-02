@@ -1638,6 +1638,50 @@
   }
   mettreAJour();
 
+  // ---------- Typographie française ----------
+  // Espaces insécables à l'affichage : avant : ; ! ? » · % €, après «, entre un nombre et son unité, dans
+  // « 14 h 05 ». Sur le texte et les attributs lus (aria-label, title, placeholder), au chargement puis à
+  // chaque mise à jour de la page. Idempotente : un texte déjà corrigé ne change plus.
+  var INSECABLE = '\u00a0';
+  function typographier(t) {
+    return t
+      .replace(/ ([:;!?»·%€])/g, INSECABLE + '$1')
+      .replace(/« /g, '«' + INSECABLE)
+      .replace(/(\d) (?=\d{3}\b)/g, '$1' + INSECABLE)
+      .replace(/(\d) (?=[^\s\d])/g, '$1' + INSECABLE)
+      .replace(/\u00a0h (\d)/g, INSECABLE + 'h' + INSECABLE + '$1');
+  }
+  var ATTRIBUTS = ['aria-label', 'title', 'placeholder'];
+  function corrigerTexte(n) {
+    if (!n.parentElement || n.parentElement.closest('script, style, textarea, code, pre')) return;
+    var c = typographier(n.data);
+    if (c !== n.data) n.data = c;
+  }
+  function corrigerAttributs(el) {
+    ATTRIBUTS.forEach(function (a) {
+      var v = el.getAttribute(a);
+      if (!v) return;
+      var c = typographier(v);
+      if (c !== v) el.setAttribute(a, c);
+    });
+  }
+  function corrigerArbre(racine) {
+    if (racine.nodeType === 3) return corrigerTexte(racine);
+    if (racine.nodeType !== 1) return;
+    corrigerAttributs(racine);
+    racine.querySelectorAll('[aria-label], [title], [placeholder]').forEach(corrigerAttributs);
+    var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+    for (var n = w.nextNode(); n; n = w.nextNode()) corrigerTexte(n);
+  }
+  corrigerArbre(document.body);
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      if (m.type === 'characterData') corrigerTexte(m.target);
+      else if (m.type === 'attributes') corrigerAttributs(m.target);
+      else m.addedNodes.forEach(corrigerArbre);
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTS });
+
   // ---------- Hors connexion ----------
   // Service worker (sw.js) : la page s'ouvre sans réseau, au bord du bassin, et s'installe sur l'écran
   // d'accueil. Seulement en https (ou en local) : ouverte depuis un fichier, la page s'en passe.

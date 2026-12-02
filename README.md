@@ -182,7 +182,7 @@ Valeurs indicatives : la notice des produits et de l'électrolyseur prime.
 - `socle-shadcn.css` : le socle commun des applis perso (shadcn/ui en CSS pur), copie du maître `perso/socle/socle-shadcn.css` ;
 - `polices/` : la police Inter (sous-ensembles latin et latin étendu), servie par le site ;
 - `calculs.js` : les calculs purs, sans accès à la page (`Calc`) ;
-- `page.js` : la lecture des saisies, l'affichage des résultats, la liste, le journal et l'enregistrement dans le navigateur ;
+- `page.js` : la lecture des saisies, l'affichage des résultats, la liste, le journal et l'enregistrement dans le navigateur, et la typographie française à l'affichage (espaces insécables avant `: ; ! ? » · % €`, après `«`, entre un nombre et son unité, dans le texte comme dans les attributs `aria-label`, `title` et `placeholder`) ;
 - `sw.js` : le service worker (hors connexion) ; sa constante `CACHE` change avec la liste des fichiers qu'il garde ;
 - `manifest.webmanifest` et `icones/` : le manifeste et les icônes de l'appli installée (192 et 512 px, masquable, Apple).
 
